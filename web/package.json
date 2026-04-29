@@ -26,6 +26,7 @@
     "swr": "^2.4.0"
   },
   "devDependencies": {
+    "@defenders/contracts": "workspace:*",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",

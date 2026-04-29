@@ -2,8 +2,8 @@ services:
   web:
     container_name: web
     build:
-      context: ./web
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: web/Dockerfile.dev
     ports:
       - "3000:3000"
     environment:
@@ -11,9 +11,10 @@ services:
     env_file:
       - ./web/.env
     volumes:
-      - ./web:/app
-      - ./packages:/packages
+      - ./web:/app/web
+      - ./packages/contracts:/app/packages/contracts
       - /app/node_modules
+      - /app/web/node_modules
     restart: always
     depends_on:
       notes:
@@ -28,8 +29,8 @@ services:
         condition: service_healthy
   notes:
     build:
-      context: ./api
-      dockerfile: ./apps/notes/Dockerfile
+      context: .
+      dockerfile: api/apps/notes/Dockerfile
       target: development
     container_name: api-notes
     command: pnpm run start:dev notes
@@ -49,8 +50,9 @@ services:
       retries: 5
       start_period: 10s
     volumes:
-      - ./api:/usr/src/app
+      - ./api:/usr/src/app/api
       - /usr/src/app/node_modules
+      - /usr/src/app/api/node_modules
     depends_on:
       db:
         condition: service_healthy
@@ -61,8 +63,8 @@ services:
 
   auth:
     build:
-      context: ./api
-      dockerfile: ./apps/auth/Dockerfile
+      context: .
+      dockerfile: api/apps/auth/Dockerfile
       target: development
     container_name: api-auth
     command: pnpm run start:dev auth
@@ -82,8 +84,9 @@ services:
       retries: 5
       start_period: 10s
     volumes:
-      - ./api:/usr/src/app
+      - ./api:/usr/src/app/api
       - /usr/src/app/node_modules
+      - /usr/src/app/api/node_modules
     depends_on:
       db:
         condition: service_healthy
@@ -92,8 +95,8 @@ services:
 
   notifications:
     build:
-      context: ./api
-      dockerfile: ./apps/notifications/Dockerfile
+      context: .
+      dockerfile: api/apps/notifications/Dockerfile
       target: development
     container_name: api-notifications
     command: pnpm run start:dev notifications
@@ -114,16 +117,17 @@ services:
       retries: 3
       start_period: 10s
     volumes:
-      - ./api:/usr/src/app
+      - ./api:/usr/src/app/api
       - /usr/src/app/node_modules
+      - /usr/src/app/api/node_modules
     depends_on:
       db:
         condition: service_healthy
 
   jars:
     build:
-      context: ./api
-      dockerfile: ./apps/jars/Dockerfile
+      context: .
+      dockerfile: api/apps/jars/Dockerfile
       target: development
     container_name: api-jars
     command: pnpm run start:dev jars
@@ -143,8 +147,9 @@ services:
       retries: 5
       start_period: 10s
     volumes:
-      - ./api:/usr/src/app
+      - ./api:/usr/src/app/api
       - /usr/src/app/node_modules
+      - /usr/src/app/api/node_modules
     depends_on:
       db:
         condition: service_healthy

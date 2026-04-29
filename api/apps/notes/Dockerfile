@@ -2,19 +2,20 @@ FROM node:22-alpine AS development
 
 WORKDIR /usr/src/app
 
-COPY package.json ./
-COPY pnpm-lock.yaml ./
-COPY tsconfig.json tsconfig.json
-COPY nest-cli.json nest-cli.json
+RUN corepack enable pnpm
 
-RUN npm install -g pnpm
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY packages/contracts/package.json ./packages/contracts/
+COPY api/package.json ./api/
 
-RUN pnpm install
+RUN pnpm install --filter api --frozen-lockfile
 
-COPY . .
-COPY libs libs
+COPY api ./api
+COPY packages/contracts ./packages/contracts
 
-RUN pnpm run build
+WORKDIR /usr/src/app/api
+
+RUN pnpm exec nest build notes
 
 FROM node:22-alpine AS production
 
@@ -23,13 +24,16 @@ ENV NODE_ENV=${NODE_ENV}
 
 WORKDIR /usr/src/app
 
-COPY package.json ./
-COPY pnpm-lock.yaml ./
+RUN corepack enable pnpm
 
-RUN npm install -g pnpm
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY packages/contracts/package.json ./packages/contracts/
+COPY api/package.json ./api/
 
-RUN pnpm install --prod
+RUN pnpm install --filter api --frozen-lockfile --prod
 
-COPY --from=development /usr/src/app/dist ./dist
+COPY --from=development /usr/src/app/api/dist ./api/dist
+
+WORKDIR /usr/src/app/api
 
 CMD ["node", "dist/apps/notes/main"]

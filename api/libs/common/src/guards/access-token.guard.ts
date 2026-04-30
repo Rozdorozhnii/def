@@ -5,6 +5,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ClientProxy } from '@nestjs/microservices';
 import { lastValueFrom, timeout } from 'rxjs';
 import { Request } from 'express';
@@ -21,6 +22,7 @@ export class AccessTokenGuard implements CanActivate {
   constructor(
     @Inject(AUTH_SERVICE)
     private readonly authClient: ClientProxy,
+    private readonly configService: ConfigService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -38,7 +40,7 @@ export class AccessTokenGuard implements CanActivate {
       const user = await lastValueFrom(
         this.authClient
           .send<UserDto>('authenticate', { accessToken })
-          .pipe(timeout(3000)),
+          .pipe(timeout(this.configService.getOrThrow<number>('AUTH_GUARD_TIMEOUT') ?? 3000)),
       );
 
       if (!user) {

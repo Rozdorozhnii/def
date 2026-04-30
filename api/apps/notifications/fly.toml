@@ -1,0 +1,21 @@
+app = "defenders-notifications"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+  target = "production"
+
+[env]
+  NODE_ENV = "production"
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[checks]
+  [checks.tcp]
+    port = 3004
+    type = "tcp"
+    interval = "15s"
+    timeout = "5s"

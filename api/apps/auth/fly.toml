@@ -1,0 +1,29 @@
+app = "defenders-auth"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+  target = "production"
+
+[env]
+  NODE_ENV = "production"
+
+[http_service]
+  internal_port = 3002
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = false
+  min_machines_running = 0
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[checks]
+  [checks.http]
+    port = 3002
+    type = "http"
+    path = "/auth/health"
+    interval = "15s"
+    timeout = "5s"

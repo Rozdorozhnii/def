@@ -70,6 +70,6 @@ export async function POST(req: NextRequest) {
   );
 
   // Public URL that will be embedded in the article HTML as <img src="...">
-  const url = `${process.env.S3_PUBLIC_URL}/${process.env.S3_BUCKET}/${key}`;
+  const url = `${process.env.S3_PUBLIC_URL}/${key}`;
   return NextResponse.json({ url });
 }

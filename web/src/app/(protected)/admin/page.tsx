@@ -95,7 +95,7 @@ export default async function AdminPage({
     serverFetch(`${baseUrl}/api/admin/settings/locales`),
     getCurrentUser(),
   ]);
-  const allNotes: Note[] = await res.json();
+  const allNotes: Note[] = res.ok ? await res.json() : [];
   const settings: SiteSettings = settingsRes.ok
     ? ((await settingsRes.json()) as SiteSettings)
     : { knownLocales: [], supportedLocales: [] };

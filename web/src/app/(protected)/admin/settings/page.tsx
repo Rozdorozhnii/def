@@ -8,9 +8,8 @@ import type { SiteSettings } from "@contracts/notes";
 export default async function SettingsPage() {
   const baseUrl = await getBaseUrl();
   const res = await serverFetch(`${baseUrl}/api/admin/settings/locales`);
-  const data = await res.json();
   const settings: SiteSettings = res.ok
-    ? (data as SiteSettings)
+    ? ((await res.json()) as SiteSettings)
     : { knownLocales: ["en"], supportedLocales: ["en"] };
 
   return (

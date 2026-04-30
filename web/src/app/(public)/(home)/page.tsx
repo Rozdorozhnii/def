@@ -7,11 +7,7 @@ export default async function Home() {
     next: { revalidate: 3600 },
   });
 
-  if (!response.ok) {
-    throw new Error("Failed to load notes");
-  }
-
-  const notes = await response.json();
+  const notes = response.ok ? await response.json() : [];
 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12">

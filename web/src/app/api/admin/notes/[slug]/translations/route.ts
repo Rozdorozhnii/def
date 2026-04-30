@@ -18,6 +18,7 @@ export async function PATCH(
         "Content-Type": "application/json",
         cookie: cookieStore.toString(),
       },
+      cache: "no-store",
       body: JSON.stringify(body),
     },
   );

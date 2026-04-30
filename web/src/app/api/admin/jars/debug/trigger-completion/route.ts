@@ -8,6 +8,7 @@ export async function POST() {
     {
       method: "POST",
       headers: { cookie: cookieStore.toString() },
+      cache: "no-store",
     },
   );
   return NextResponse.json(

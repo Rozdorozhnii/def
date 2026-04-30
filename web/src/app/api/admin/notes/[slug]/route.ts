@@ -12,6 +12,7 @@ export async function DELETE(
   const res = await fetch(`${process.env.NOTES_URL}/notes/${slug}`, {
     method: "DELETE",
     headers: { cookie: cookieStore.toString() },
+    cache: "no-store",
   });
 
   if (res.status === 204) return new NextResponse(null, { status: 204 });

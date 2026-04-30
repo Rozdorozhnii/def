@@ -1,10 +1,11 @@
 import { serverFetch } from '@/lib/auth/serverFetch';
 
 export async function GET(
-  req: Request,
-  { params }: { params: { path: string[] } },
+  _req: Request,
+  { params }: { params: Promise<{ path: string[] }> },
 ) {
-  const url = `${process.env.API_URL}/${params.path.join('/')}`;
+  const { path } = await params;
+  const url = `${process.env.API_URL}/${path.join('/')}`;
 
   const res = await serverFetch(url, {
     method: 'GET',

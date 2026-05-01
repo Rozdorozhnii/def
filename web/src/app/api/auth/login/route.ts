@@ -19,10 +19,8 @@ export async function POST(req: Request) {
     status: res.status,
   });
 
-  const setCookie = res.headers.get("set-cookie");
-
-  if (setCookie) {
-    response.headers.set("set-cookie", setCookie);
+  for (const cookie of res.headers.getSetCookie()) {
+    response.headers.append("set-cookie", cookie);
   }
 
   return response;

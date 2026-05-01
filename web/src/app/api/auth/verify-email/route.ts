@@ -12,14 +12,12 @@ export async function POST(req: NextRequest) {
     credentials: "include",
   });
 
-  const setCookie = response.headers.get("set-cookie");
-
   const res = new NextResponse(null, {
     status: response.status,
   });
 
-  if (setCookie) {
-    res.headers.set("set-cookie", setCookie);
+  for (const cookie of response.headers.getSetCookie()) {
+    res.headers.append("set-cookie", cookie);
   }
 
   return res;

@@ -114,9 +114,8 @@ export class NotesService {
   ) {}
 
   private revalidateWebCache(): void {
-    const webUrl = this.configService.get<string>('WEB_URL');
-    const secret = this.configService.get<string>('ISR_SECRET');
-    if (!webUrl || !secret) return;
+    const webUrl = this.configService.getOrThrow<string>('WEB_URL');
+    const secret = this.configService.getOrThrow<string>('ISR_SECRET');
 
     fetch(`${webUrl}/api/revalidate`, {
       method: 'POST',
@@ -438,8 +437,7 @@ export class NotesService {
       throw new BadRequestException(`No ${locale} translation exists yet`);
     }
 
-    const newSlug =
-      locale === 'en' ? sanitizeSlug(translation.title) : slug;
+    const newSlug = locale === 'en' ? sanitizeSlug(translation.title) : slug;
 
     if (newSlug !== slug) {
       const conflict = await this.notesRepository.findOneOrNull({

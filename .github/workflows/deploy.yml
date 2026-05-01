@@ -1,0 +1,81 @@
+name: Deploy to Fly.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      auth: ${{ steps.filter.outputs.auth }}
+      notes: ${{ steps.filter.outputs.notes }}
+      notifications: ${{ steps.filter.outputs.notifications }}
+      jars: ${{ steps.filter.outputs.jars }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            auth:
+              - 'api/apps/auth/**'
+              - 'packages/contracts/**'
+            notes:
+              - 'api/apps/notes/**'
+              - 'packages/contracts/**'
+            notifications:
+              - 'api/apps/notifications/**'
+              - 'packages/contracts/**'
+            jars:
+              - 'api/apps/jars/**'
+              - 'packages/contracts/**'
+
+  deploy-auth:
+    name: Deploy auth
+    needs: changes
+    if: needs.changes.outputs.auth == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only --config api/apps/auth/fly.toml
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_AUTH }}
+
+  deploy-notes:
+    name: Deploy notes
+    needs: changes
+    if: needs.changes.outputs.notes == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only --config api/apps/notes/fly.toml
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_NOTES }}
+
+  deploy-notifications:
+    name: Deploy notifications
+    needs: changes
+    if: needs.changes.outputs.notifications == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only --config api/apps/notifications/fly.toml
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_NOTIFICATIONS }}
+
+  deploy-jars:
+    name: Deploy jars
+    needs: changes
+    if: needs.changes.outputs.jars == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only --config api/apps/jars/fly.toml
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_JARS }}

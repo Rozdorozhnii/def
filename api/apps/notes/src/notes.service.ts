@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -280,7 +281,7 @@ export class NotesService {
         slug: newSlug,
       });
       if (slugConflict) {
-        throw new BadRequestException(
+        throw new ConflictException(
           'An article with this English title already exists',
         );
       }
@@ -421,10 +422,25 @@ export class NotesService {
       throw new BadRequestException(`No ${locale} translation exists yet`);
     }
 
+    const newSlug =
+      locale === 'en' ? sanitizeSlug(translation.title) : slug;
+
+    if (newSlug !== slug) {
+      const conflict = await this.notesRepository.findOneOrNull({
+        slug: newSlug,
+      });
+      if (conflict) {
+        throw new ConflictException(
+          'An article with this English title already exists',
+        );
+      }
+    }
+
     const updated = await this.notesRepository.findandUpdate(
       { slug },
       {
         $set: {
+          slug: newSlug,
           [`translations.${locale}.status`]: TranslationStatus.APPROVED,
           ...(note.status === NoteStatus.PUBLISHED && { needsRepublish: true }),
         },

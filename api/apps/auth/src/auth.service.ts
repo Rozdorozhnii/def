@@ -231,7 +231,10 @@ export class AuthService {
         role: user.role ?? null,
         locales: user.locales ?? [],
       };
-    } catch {
+    } catch (err) {
+      this.logger.warn(
+        `authenticate failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
       throw new UnauthorizedException();
     }
   }

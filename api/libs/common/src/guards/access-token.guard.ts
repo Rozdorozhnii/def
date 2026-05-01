@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   Inject,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -19,6 +20,8 @@ interface RequestWithUser extends Request {
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {
+  private readonly logger = new Logger(AccessTokenGuard.name);
+
   constructor(
     @Inject(AUTH_SERVICE)
     private readonly authClient: ClientProxy,
@@ -54,7 +57,10 @@ export class AccessTokenGuard implements CanActivate {
       req.user = user;
 
       return true;
-    } catch {
+    } catch (err) {
+      this.logger.warn(
+        `guard failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
       throw new UnauthorizedException();
     }
   }

@@ -45,7 +45,7 @@ export class AccessTokenGuard implements CanActivate {
           .send<UserDto>('authenticate', { accessToken })
           .pipe(
             timeout(
-              this.configService.get<number>('AUTH_GUARD_TIMEOUT') ?? 3000,
+              Number(this.configService.get('AUTH_GUARD_TIMEOUT')) || 3000,
             ),
           ),
       );

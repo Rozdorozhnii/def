@@ -117,7 +117,12 @@ export function TranslationForm({ slug, locale, initial, isAdmin }: Props) {
       return;
     }
 
-    startTransition(() => router.refresh());
+    const updated = await res.json();
+    if (updated.slug && updated.slug !== slug) {
+      router.push(`/admin/notes/${updated.slug}`);
+    } else {
+      startTransition(() => router.refresh());
+    }
   }
 
   async function requestCorrection() {

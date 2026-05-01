@@ -15,14 +15,14 @@ export default async function NotePage({
   const baseUrl = await getBaseUrl();
 
   const response = await fetch(`${baseUrl}/api/notes/${slug}`, {
-    next: { revalidate: 3600 },
+    next: { tags: ["notes"], revalidate: 3600 },
   });
 
   if (response.status === 404) notFound();
   if (!response.ok) throw new Error("Failed to load note");
 
   const note: Note = await response.json();
-  const translation = note.translations.en;
+  const translation = note.translations?.en;
 
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12">

@@ -6,6 +6,7 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 
@@ -105,11 +106,26 @@ export class NotesService {
     private readonly notesRepository: NotesRepository,
     private readonly settingsService: SettingsService,
     private readonly aiTranslationService: AiTranslationService,
+    private readonly configService: ConfigService,
     @Inject(NOTIFICATIONS_SERVICE)
     private readonly notificationsService: ClientProxy,
     @Inject(AUTH_SERVICE)
     private readonly authService: ClientProxy,
   ) {}
+
+  private revalidateWebCache(): void {
+    const webUrl = this.configService.get<string>('WEB_URL');
+    const secret = this.configService.get<string>('ISR_SECRET');
+    if (!webUrl || !secret) return;
+
+    fetch(`${webUrl}/api/revalidate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret }),
+    }).catch((err: unknown) =>
+      this.logger.warn(`revalidate failed: ${String(err)}`),
+    );
+  }
 
   // Fire-and-forget: delegates to AiTranslationService which saves result with AI_DRAFT status.
   private runAiTranslation(
@@ -447,6 +463,10 @@ export class NotesService {
       },
     );
 
+    if (note.status === NoteStatus.PUBLISHED) {
+      this.revalidateWebCache();
+    }
+
     return updated;
   }
 
@@ -555,6 +575,13 @@ export class NotesService {
       },
     );
 
+    if (
+      dto.status === NoteStatus.PUBLISHED ||
+      note.status === NoteStatus.PUBLISHED
+    ) {
+      this.revalidateWebCache();
+    }
+
     // When sent to review — notify admins, trigger AI translation + notify translators per locale
     if (dto.status === NoteStatus.REVIEW) {
       const adminEmails = await firstValueFrom(
@@ -620,6 +647,12 @@ export class NotesService {
       }
     }
 
-    return this.notesRepository.findOneAndDelete({ slug });
+    const deleted = await this.notesRepository.findOneAndDelete({ slug });
+
+    if (note.status === NoteStatus.PUBLISHED) {
+      this.revalidateWebCache();
+    }
+
+    return deleted;
   }
 }

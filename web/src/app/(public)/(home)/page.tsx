@@ -4,7 +4,7 @@ import { getBaseUrl } from "@/shared/server/getBaseUrl";
 export default async function Home() {
   const baseUrl = await getBaseUrl();
   const response = await fetch(`${baseUrl}/api/notes`, {
-    next: { revalidate: 3600 },
+    next: { tags: ["notes"], revalidate: 3600 },
   });
 
   const notes = response.ok ? await response.json() : [];

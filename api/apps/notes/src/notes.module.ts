@@ -36,6 +36,8 @@ import { SettingsDocument, SettingsSchema } from './models/settings.schema';
         AUTH_PORT: Joi.number().required(),
         NOTIFICATIONS_HOST: Joi.string().required(),
         NOTIFICATIONS_PORT: Joi.number().required(),
+        WEB_URL: Joi.string().required(),
+        ISR_SECRET: Joi.string().required(),
       }),
     }),
     ClientsModule.registerAsync([

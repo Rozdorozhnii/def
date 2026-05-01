@@ -19,8 +19,6 @@ export async function GET(
     );
   }
 
-  return new NextResponse(res.body, {
-    status: res.status,
-    headers: res.headers,
-  });
+  const data = await res.json();
+  return NextResponse.json(data);
 }

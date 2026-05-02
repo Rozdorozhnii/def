@@ -122,7 +122,9 @@ export class JarsService implements OnModuleInit {
       return null;
     }
 
-    return res.json() as Promise<MonobankJarInfo>;
+    const data = (await res.json()) as Record<string, unknown>;
+    this.logger.debug({ event: 'MONOBANK_RAW_RESPONSE', data });
+    return data as unknown as MonobankJarInfo;
   }
 
   async getActiveJar(): Promise<JarDocument | null> {

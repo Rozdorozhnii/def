@@ -24,15 +24,19 @@ jobs:
           filters: |
             auth:
               - 'api/apps/auth/**'
+              - 'api/libs/**'
               - 'packages/contracts/**'
             notes:
               - 'api/apps/notes/**'
+              - 'api/libs/**'
               - 'packages/contracts/**'
             notifications:
               - 'api/apps/notifications/**'
+              - 'api/libs/**'
               - 'packages/contracts/**'
             jars:
               - 'api/apps/jars/**'
+              - 'api/libs/**'
               - 'packages/contracts/**'
 
   deploy-auth:

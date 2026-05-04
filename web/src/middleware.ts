@@ -167,7 +167,9 @@ export async function middleware(request: NextRequest) {
   ) {
     const url = request.nextUrl.clone();
     url.pathname = pathnameWithoutLocale === "/" ? "/" : pathnameWithoutLocale;
-    return NextResponse.redirect(url);
+    const response = NextResponse.redirect(url);
+    response.cookies.set("NEXT_LOCALE", routing.defaultLocale, { path: "/" });
+    return response;
   }
 
   // Auth check for protected pages

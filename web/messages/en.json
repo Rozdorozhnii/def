@@ -1,0 +1,106 @@
+{
+  "Header": {
+    "articles": "Articles",
+    "about": "About"
+  },
+  "Footer": {
+    "copyright": "© {year} Pray for Ukraine",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "AuthStatus": {
+    "login": "Login",
+    "profile": "Profile",
+    "admin": "Admin",
+    "logout": "Logout"
+  },
+  "Home": {
+    "title": "Latest articles",
+    "subtitle": "Stories, updates and reports from Ukraine."
+  },
+  "NotesList": {
+    "empty": "No articles published yet."
+  },
+  "NotePage": {
+    "backToArticles": "← Back to articles",
+    "shareLabel": "To help us, please share this article with your network:",
+    "shareFacebook": "Facebook",
+    "aiTranslated": "This article was translated by AI and has not yet been reviewed by a human editor."
+  },
+  "DonationBlock": {
+    "label": "Support the defenders",
+    "donate": "Donate →"
+  },
+  "SharePromptBlock": {
+    "heading": "Help spread the word",
+    "body": "Know someone abroad? Share this article in English — every link brings us closer to our goal.",
+    "readInEnglish": "→ Read in English"
+  },
+  "NotFound": {
+    "heading": "404",
+    "message": "This page doesn't exist. Or maybe it moved.",
+    "backHome": "← Back to home"
+  },
+  "About": {
+    "title": "About"
+  },
+  "Contact": {
+    "title": "Contact",
+    "comingSoon": "Coming soon."
+  },
+  "Login": {
+    "email": "Email",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "optional": "optional",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "loginBtn": "Login",
+    "registerBtn": "Register",
+    "resetBtn": "Reset password",
+    "backToLogin": "← Back to login",
+    "createAccount": "Create account",
+    "forgotPassword": "Forgot password?",
+    "errorPasswordRequirements": "Password does not meet requirements",
+    "errorPasswordMismatch": "Passwords do not match",
+    "errorSomethingWrong": "Something went wrong",
+    "successPasswordReset": "Password reset email sent",
+    "successVerifyEmail": "Check your email to verify your account"
+  },
+  "VerifyEmail": {
+    "verifyingTitle": "Verifying your email…",
+    "verifyingSubtitle": "Please wait a moment.",
+    "successTitle": "Email verified!",
+    "successSubtitle": "Redirecting you to the homepage…",
+    "errorTitle": "Verification failed",
+    "errorSubtitle": "The link may be invalid or expired. Try requesting a new one.",
+    "backToLogin": "Back to login"
+  },
+  "ResetPassword": {
+    "invalidTitle": "Invalid reset link",
+    "invalidMessage": "This link is invalid or has already been used. Request a new one from the login page.",
+    "backToLogin": "Back to login",
+    "title": "Set new password",
+    "subtitle": "Choose a strong password for your account.",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "saving": "Saving…",
+    "submit": "Set new password",
+    "errorPasswordRequirements": "Password does not meet requirements",
+    "errorPasswordMismatch": "Passwords do not match",
+    "errorInvalidLink": "Invalid or expired link",
+    "backToLoginLink": "← Back to login"
+  },
+  "ConfirmEmail": {
+    "verifyingTitle": "Confirming your new email…",
+    "verifyingSubtitle": "Please wait a moment.",
+    "successTitle": "Email updated!",
+    "successSubtitle": "Redirecting to your profile…",
+    "errorTitle": "Confirmation failed",
+    "errorSubtitle": "The link may be invalid or expired.",
+    "backToProfile": "Back to profile"
+  },
+  "Profile": {
+    "title": "Profile"
+  }
+}

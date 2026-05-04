@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter, Link } from "@/i18n/navigation";
 
 import { useAuth } from "@/lib/auth/useAuth";
 
 export function AuthStatus() {
   const router = useRouter();
   const { user, refreshUser, isLoading } = useAuth();
+  const t = useTranslations("AuthStatus");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -32,11 +34,11 @@ export function AuthStatus() {
     return <div className="h-5 w-5 rounded-full border-2 border-[#ff4102] border-t-transparent animate-spin" />;
   }
 
-  if (!user.user) {
+  if (!user?.user) {
     return (
-      <a href="/login" className="text-gray-600 hover:text-black transition">
-        Login
-      </a>
+      <Link href="/login" className="text-gray-600 hover:text-black transition">
+        {t("login")}
+      </Link>
     );
   }
 
@@ -67,27 +69,27 @@ export function AuthStatus() {
           <p className="px-4 py-2 text-xs text-gray-400 truncate border-b border-[#dfdbd8]">
             {user.user.email}
           </p>
-          <a
+          <Link
             href="/profile"
             onClick={() => setOpen(false)}
             className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition"
           >
-            Profile
-          </a>
+            {t("profile")}
+          </Link>
           {user.user.role && (
-            <a
+            <Link
               href="/admin"
               onClick={() => setOpen(false)}
               className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition"
             >
-              Admin
-            </a>
+              {t("admin")}
+            </Link>
           )}
           <button
             onClick={handleLogout}
             className="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-gray-50 transition cursor-pointer"
           >
-            Logout
+            {t("logout")}
           </button>
         </div>
       )}

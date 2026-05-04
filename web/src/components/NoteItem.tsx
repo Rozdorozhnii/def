@@ -1,8 +1,13 @@
-import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { Note } from "@contracts/notes";
+import { Link } from "@/i18n/navigation";
 
-export default function NotesItem(note: Note) {
-  const translation = note.translations.en;
+export default async function NotesItem(note: Note) {
+  const locale = await getLocale();
+  const translation =
+    locale === "uk"
+      ? note.original
+      : (note.translations?.[locale] ?? note.translations?.en);
 
   return (
     <Link
@@ -21,7 +26,7 @@ export default function NotesItem(note: Note) {
 
       {note.publishedAt && (
         <p className="mt-4 text-xs text-gray-400">
-          {new Date(note.publishedAt).toLocaleDateString("en-GB", {
+          {new Date(note.publishedAt).toLocaleDateString(locale, {
             day: "numeric",
             month: "long",
             year: "numeric",

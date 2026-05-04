@@ -1,10 +1,13 @@
+import { useTranslations } from "next-intl";
 import { Note } from "@contracts/notes";
 import NotesItem from "./NoteItem";
 
 export default function NotesList({ notes }: { notes: Note[] }) {
+  const t = useTranslations("NotesList");
+
   if (notes.length === 0) {
     return (
-      <p className="text-gray-400 text-sm">No articles published yet.</p>
+      <p className="text-gray-400 text-sm">{t("empty")}</p>
     );
   }
 

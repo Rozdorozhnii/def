@@ -1,0 +1,105 @@
+{
+  "Header": {
+    "articles": "Статті",
+    "about": "Про нас"
+  },
+  "Footer": {
+    "copyright": "© {year} Pray for Ukraine",
+    "about": "Про нас",
+    "contact": "Контакти"
+  },
+  "AuthStatus": {
+    "login": "Увійти",
+    "profile": "Профіль",
+    "admin": "Адмін",
+    "logout": "Вийти"
+  },
+  "Home": {
+    "title": "Останні статті",
+    "subtitle": "Розповіді, оновлення та репортажі з України."
+  },
+  "NotesList": {
+    "empty": "Статей ще не опубліковано."
+  },
+  "NotePage": {
+    "backToArticles": "← До статей",
+    "shareLabel": "Щоб допомогти нам, будь ласка, поділіться цією статтею:",
+    "shareFacebook": "Facebook"
+  },
+  "DonationBlock": {
+    "label": "Підтримати захисників",
+    "donate": "Задонатити →"
+  },
+  "SharePromptBlock": {
+    "heading": "Допоможіть поширити",
+    "body": "Маєте знайомих за кордоном? Поділіться цією статтею англійською — кожне посилання наближає нас до мети.",
+    "readInEnglish": "→ Читати англійською"
+  },
+  "NotFound": {
+    "heading": "404",
+    "message": "Цієї сторінки не існує. Або вона переїхала.",
+    "backHome": "← На головну"
+  },
+  "About": {
+    "title": "Про нас"
+  },
+  "Contact": {
+    "title": "Контакти",
+    "comingSoon": "Незабаром."
+  },
+  "Login": {
+    "email": "Email",
+    "firstName": "Ім'я",
+    "lastName": "Прізвище",
+    "optional": "необов'язково",
+    "password": "Пароль",
+    "confirmPassword": "Підтвердіть пароль",
+    "loginBtn": "Увійти",
+    "registerBtn": "Зареєструватись",
+    "resetBtn": "Скинути пароль",
+    "backToLogin": "← Назад до входу",
+    "createAccount": "Створити акаунт",
+    "forgotPassword": "Забули пароль?",
+    "errorPasswordRequirements": "Пароль не відповідає вимогам",
+    "errorPasswordMismatch": "Паролі не збігаються",
+    "errorSomethingWrong": "Щось пішло не так",
+    "successPasswordReset": "Лист для скидання пароля надіслано",
+    "successVerifyEmail": "Перевірте пошту для підтвердження акаунту"
+  },
+  "VerifyEmail": {
+    "verifyingTitle": "Підтверджуємо вашу пошту…",
+    "verifyingSubtitle": "Зачекайте, будь ласка.",
+    "successTitle": "Пошту підтверджено!",
+    "successSubtitle": "Переходимо на головну…",
+    "errorTitle": "Помилка підтвердження",
+    "errorSubtitle": "Посилання недійсне або застаріло. Запросіть нове.",
+    "backToLogin": "Назад до входу"
+  },
+  "ResetPassword": {
+    "invalidTitle": "Недійсне посилання",
+    "invalidMessage": "Це посилання недійсне або вже використане. Запросіть нове на сторінці входу.",
+    "backToLogin": "Назад до входу",
+    "title": "Встановити новий пароль",
+    "subtitle": "Оберіть надійний пароль для вашого акаунту.",
+    "newPassword": "Новий пароль",
+    "confirmPassword": "Підтвердіть пароль",
+    "saving": "Зберігаємо…",
+    "submit": "Встановити пароль",
+    "errorPasswordRequirements": "Пароль не відповідає вимогам",
+    "errorPasswordMismatch": "Паролі не збігаються",
+    "errorInvalidLink": "Недійсне або застаріле посилання",
+    "backToLoginLink": "← Назад до входу"
+  },
+  "ConfirmEmail": {
+    "verifyingTitle": "Підтверджуємо нову пошту…",
+    "verifyingSubtitle": "Зачекайте, будь ласка.",
+    "successTitle": "Пошту оновлено!",
+    "successSubtitle": "Переходимо до вашого профілю…",
+    "errorTitle": "Помилка підтвердження",
+    "errorSubtitle": "Посилання недійсне або застаріло.",
+    "backToProfile": "Назад до профілю"
+  },
+  "Profile": {
+    "title": "Профіль"
+  }
+}

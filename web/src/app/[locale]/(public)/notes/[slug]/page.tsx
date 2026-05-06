@@ -67,6 +67,7 @@ export default async function NotePage({
         className="prose prose-neutral max-w-none"
         dangerouslySetInnerHTML={{ __html: translation?.body ?? "" }}
       />
+      <div data-article-end />
 
       {locale !== "uk" && translation && "status" in translation && translation.status === "ai_draft" && (
         <p className="mt-6 text-xs text-gray-400 italic border-l-2 border-gray-200 pl-3">

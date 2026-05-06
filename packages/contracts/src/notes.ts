@@ -30,6 +30,8 @@ export interface Note {
 }
 
 export interface SiteSettings {
-  knownLocales: string[];      // all locales ever added (persisted even when disabled)
-  supportedLocales: string[];  // active subset — used for AI translation and notifications
+  knownLocales: string[];
+  supportedLocales: string[];
+  toastTriggerDelaySeconds: number;
+  toastCooldownSeconds: number;
 }

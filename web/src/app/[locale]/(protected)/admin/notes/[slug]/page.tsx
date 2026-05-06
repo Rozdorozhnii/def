@@ -30,7 +30,7 @@ export default async function EditNotePage({
   const note: Note = await res.json();
   const settings: SiteSettings = settingsRes.ok
     ? ((await settingsRes.json()) as SiteSettings)
-    : { knownLocales: ["en"], supportedLocales: ["en"] };
+    : { knownLocales: ["en"], supportedLocales: ["en"], toastTriggerDelaySeconds: 240, toastCooldownSeconds: 600 };
 
   const isAdmin = user?.role === "admin" || user?.role === "super_admin";
   const isAuthor = user?.role === "author";

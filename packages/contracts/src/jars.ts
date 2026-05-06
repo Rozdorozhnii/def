@@ -15,6 +15,10 @@ export interface Jar {
   completedAt: string | null;
 }
 
+export interface DailyStats {
+  totalUah: number;
+}
+
 export interface Collection {
   _id: string;
   jarId: string;

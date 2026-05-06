@@ -7,6 +7,7 @@ import { getMessages } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { JarUpdateToast } from "@/components/JarUpdateToast";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -41,6 +42,21 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
 
+  let toastTriggerDelaySeconds = 240;
+  let toastCooldownSeconds = 600;
+  try {
+    const res = await fetch(`${process.env.NOTES_URL}/notes/settings`, {
+      next: { revalidate: 300, tags: ["settings"] },
+    });
+    if (res.ok) {
+      const settings = await res.json();
+      toastTriggerDelaySeconds = settings.toastTriggerDelaySeconds ?? 240;
+      toastCooldownSeconds = settings.toastCooldownSeconds ?? 600;
+    }
+  } catch {
+    // use defaults
+  }
+
   return (
     <html lang={locale}>
       <body
@@ -50,6 +66,10 @@ export default async function LocaleLayout({
           <Header />
           <div className="flex-1">{children}</div>
           <Footer />
+          <JarUpdateToast
+            triggerDelayMs={toastTriggerDelaySeconds * 1000}
+            cooldownMs={toastCooldownSeconds * 1000}
+          />
         </NextIntlClientProvider>
       </body>
     </html>

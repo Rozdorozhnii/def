@@ -1,5 +1,12 @@
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
-import { IsArray, IsString, ArrayNotEmpty } from 'class-validator';
+import {
+  IsArray,
+  IsString,
+  ArrayNotEmpty,
+  IsInt,
+  Min,
+  Max,
+} from 'class-validator';
 
 import { AccessTokenGuard, RolesGuard, Roles, UserRole } from '@app/common';
 import { SettingsService } from './settings.service';
@@ -14,6 +21,18 @@ class UpdateLocalesDto {
   @ArrayNotEmpty()
   @IsString({ each: true })
   supportedLocales: string[];
+}
+
+class UpdateToastSettingsDto {
+  @IsInt()
+  @Min(30)
+  @Max(3600)
+  toastTriggerDelaySeconds: number;
+
+  @IsInt()
+  @Min(60)
+  @Max(86400)
+  toastCooldownSeconds: number;
 }
 
 @Controller('notes/settings')
@@ -34,6 +53,17 @@ export class SettingsController {
     return this.settingsService.updateLocales(
       dto.knownLocales,
       dto.supportedLocales,
+    );
+  }
+
+  // Super admin only — configure donation impact toast behaviour
+  @UseGuards(AccessTokenGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  @Patch('toast')
+  updateToastSettings(@Body() dto: UpdateToastSettingsDto) {
+    return this.settingsService.updateToastSettings(
+      dto.toastTriggerDelaySeconds,
+      dto.toastCooldownSeconds,
     );
   }
 }

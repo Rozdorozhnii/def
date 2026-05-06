@@ -9,8 +9,16 @@ import { JarsController } from './jars.controller';
 import { JarsService } from './jars.service';
 import { JarsRepository } from './jars.repository';
 import { CollectionsRepository } from './collections.repository';
+import { DonationRecordsRepository } from './donation-records.repository';
 import { JarDocument, JarSchema } from './models/jar.schema';
-import { CollectionDocument, CollectionSchema } from './models/collection.schema';
+import {
+  CollectionDocument,
+  CollectionSchema,
+} from './models/collection.schema';
+import {
+  DonationRecordDocument,
+  DonationRecordSchema,
+} from './models/donation-record.schema';
 
 @Module({
   imports: [
@@ -19,6 +27,7 @@ import { CollectionDocument, CollectionSchema } from './models/collection.schema
     DatabaseModule.forFeature([
       { name: JarDocument.name, schema: JarSchema },
       { name: CollectionDocument.name, schema: CollectionSchema },
+      { name: DonationRecordDocument.name, schema: DonationRecordSchema },
     ]),
     LoggerModule,
     ConfigModule.forRoot({
@@ -49,6 +58,11 @@ import { CollectionDocument, CollectionSchema } from './models/collection.schema
     ]),
   ],
   controllers: [JarsController],
-  providers: [JarsService, JarsRepository, CollectionsRepository],
+  providers: [
+    JarsService,
+    JarsRepository,
+    CollectionsRepository,
+    DonationRecordsRepository,
+  ],
 })
 export class JarsModule {}

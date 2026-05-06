@@ -98,7 +98,7 @@ export default async function AdminPage({
   const allNotes: Note[] = res.ok ? await res.json() : [];
   const settings: SiteSettings = settingsRes.ok
     ? ((await settingsRes.json()) as SiteSettings)
-    : { knownLocales: [], supportedLocales: [] };
+    : { knownLocales: [], supportedLocales: [], toastTriggerDelaySeconds: 240, toastCooldownSeconds: 600 };
 
   const supportedLocales = settings.supportedLocales.filter((l) => l !== "uk");
 

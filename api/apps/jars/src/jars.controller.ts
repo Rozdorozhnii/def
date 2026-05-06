@@ -37,6 +37,13 @@ export class JarsController {
     return this.jarsService.getActiveJar();
   }
 
+  // Public — used by frontend toast to show last-24h donation total
+  @Get('stats/daily')
+  async getDailyStats() {
+    const totalUah = await this.jarsService.getDailyTotal();
+    return { totalUah };
+  }
+
   // Monobank calls this directly — no auth
   @Post('webhook')
   @HttpCode(HttpStatus.OK)

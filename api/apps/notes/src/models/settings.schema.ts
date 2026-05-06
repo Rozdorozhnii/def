@@ -15,6 +15,14 @@ export class SettingsDocument extends AbstractDocument {
   // Active subset of knownLocales — used for AI translation and translator notifications.
   @Prop({ type: [String], default: ['en'] })
   supportedLocales: string[];
+
+  // Seconds after page load before showing toast without scroll-to-end trigger.
+  @Prop({ default: 240 })
+  toastTriggerDelaySeconds: number;
+
+  // Minimum seconds between toast appearances (enforced via sessionStorage).
+  @Prop({ default: 600 })
+  toastCooldownSeconds: number;
 }
 
 export const SettingsSchema = SchemaFactory.createForClass(SettingsDocument);

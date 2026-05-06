@@ -10,6 +10,7 @@ import { generateKeyPairSync } from 'crypto';
 import { JarDocument, JarStatus, JarType } from './models/jar.schema';
 import { JarsRepository } from './jars.repository';
 import { CollectionsRepository } from './collections.repository';
+import { DonationRecordsRepository } from './donation-records.repository';
 import { CreateJarDto } from './dto/create-jar.dto';
 import { MonobankWebhookDto } from './dto/monobank-webhook.dto';
 
@@ -27,6 +28,7 @@ export class JarsService implements OnModuleInit {
   constructor(
     private readonly jarsRepository: JarsRepository,
     private readonly collectionsRepository: CollectionsRepository,
+    private readonly donationRecordsRepository: DonationRecordsRepository,
     private readonly configService: ConfigService,
   ) {
     const { publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
@@ -87,6 +89,14 @@ export class JarsService implements OnModuleInit {
       const { jarAmount, jarGoal } = data;
       const balanceUah = Math.floor(jarAmount / 100);
 
+      if (balanceUah > activeJar.balance) {
+        await this.donationRecordsRepository.create({
+          jarId: activeJar._id,
+          amount: balanceUah - activeJar.balance,
+          recordedAt: new Date(),
+        });
+      }
+
       await this.jarsRepository.findandUpdate(
         { _id: activeJar._id },
         { $set: { balance: balanceUah } },
@@ -124,6 +134,15 @@ export class JarsService implements OnModuleInit {
 
     const data = (await res.json()) as Record<string, unknown>;
     this.logger.debug({ event: 'MONOBANK_RAW_RESPONSE', data });
+
+    if (
+      typeof data.jarAmount !== 'number' ||
+      typeof data.jarGoal !== 'number'
+    ) {
+      this.logger.error({ event: 'MONOBANK_INVALID_RESPONSE', data });
+      return null;
+    }
+
     return data as unknown as MonobankJarInfo;
   }
 
@@ -182,6 +201,14 @@ export class JarsService implements OnModuleInit {
 
     const newBalance = Math.floor(statementItem.balance / 100);
 
+    if (newBalance > activeJar.balance) {
+      await this.donationRecordsRepository.create({
+        jarId: activeJar._id,
+        amount: newBalance - activeJar.balance,
+        recordedAt: new Date(),
+      });
+    }
+
     await this.jarsRepository.findandUpdate(
       { _id: activeJar._id },
       { $set: { balance: newBalance } },
@@ -190,6 +217,10 @@ export class JarsService implements OnModuleInit {
     if (newBalance >= activeJar.goal) {
       await this.completeAndActivateNext(activeJar, newBalance);
     }
+  }
+
+  async getDailyTotal(): Promise<number> {
+    return this.donationRecordsRepository.sumLast24h();
   }
 
   private async completeAndActivateNext(

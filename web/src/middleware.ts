@@ -1,5 +1,5 @@
 import createMiddleware from "next-intl/middleware";
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 import { routing } from "@/i18n/routing";
 
@@ -76,10 +76,27 @@ function isApiAuthPath(pathname: string): boolean {
   );
 }
 
+function buildUpdatedCookieHeader(request: NextRequest, setCookies: string[]): string {
+  const cookieMap = new Map<string, string>();
+  for (const c of request.cookies.getAll()) {
+    cookieMap.set(c.name, c.value);
+  }
+  for (const sc of setCookies) {
+    const pair = sc.split(";")[0].trim();
+    const eqIdx = pair.indexOf("=");
+    if (eqIdx > 0) {
+      cookieMap.set(pair.slice(0, eqIdx).trim(), pair.slice(eqIdx + 1));
+    }
+  }
+  return Array.from(cookieMap.entries())
+    .map(([k, v]) => `${k}=${v}`)
+    .join("; ");
+}
+
 async function tryRefreshAuth(
   request: NextRequest,
   redirectOnFail: () => NextResponse,
-): Promise<NextResponse | null> {
+): Promise<{ setCookies: string[]; updatedCookieHeader: string } | NextResponse | null> {
   const accessToken = request.cookies.get("Authentication")?.value;
   const refreshToken = request.cookies.get("Refresh")?.value;
 
@@ -98,26 +115,7 @@ async function tryRefreshAuth(
   if (!refreshRes.ok) return redirectOnFail();
 
   const setCookies = refreshRes.headers.getSetCookie();
-  const cookieMap = new Map<string, string>();
-  request.cookies
-    .getAll()
-    .forEach(({ name, value }) => cookieMap.set(name, value));
-  for (const setCookie of setCookies) {
-    const [pair] = setCookie.split(";");
-    const eqIdx = pair.indexOf("=");
-    if (eqIdx < 0) continue;
-    cookieMap.set(pair.substring(0, eqIdx).trim(), pair.substring(eqIdx + 1).trim());
-  }
-
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set(
-    "cookie",
-    Array.from(cookieMap.entries())
-      .map(([n, v]) => `${n}=${v}`)
-      .join("; "),
-  );
-
-  return null;
+  return { setCookies, updatedCookieHeader: buildUpdatedCookieHeader(request, setCookies) };
 }
 
 export async function middleware(request: NextRequest) {
@@ -179,7 +177,23 @@ export async function middleware(request: NextRequest) {
     const authResult = await tryRefreshAuth(request, () =>
       NextResponse.redirect(new URL(loginPath, request.url)),
     );
-    if (authResult) return authResult;
+    if (authResult instanceof NextResponse) return authResult;
+
+    if (authResult) {
+      // Rebuild the request with refreshed cookies so that intlMiddleware forwards
+      // the updated cookie header to server components via its own
+      // NextResponse.next({ request: { headers } }) call. Without this, server
+      // components still see the expired token, triggering a second /auth/refresh
+      // with the already-rotated token → HARD BREACH → all sessions revoked.
+      const updatedHeaders = new Headers(request.headers);
+      updatedHeaders.set("cookie", authResult.updatedCookieHeader);
+      const updatedRequest = new NextRequest(request, { headers: updatedHeaders });
+      const response = intlMiddleware(updatedRequest);
+      for (const c of authResult.setCookies) response.headers.append("set-cookie", c);
+      return response;
+    }
+
+    return intlMiddleware(request);
   }
 
   return intlMiddleware(request);

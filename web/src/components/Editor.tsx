@@ -107,6 +107,12 @@ export function Editor({ value, onChange, placeholder }: Props) {
       // No Content-Type header — browser sets it automatically with boundary for multipart
     });
 
+    if (res.status === 401) {
+      alert("Сесія закінчилась. Сторінку буде перезавантажено для входу знову.");
+      window.location.href = "/login";
+      return;
+    }
+
     if (res.ok) {
       const { url } = await res.json();
       // Insert image at current cursor position

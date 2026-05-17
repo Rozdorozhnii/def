@@ -112,7 +112,14 @@ async function tryRefreshAuth(
     cache: "no-store",
   });
 
-  if (!refreshRes.ok) return redirectOnFail();
+  if (!refreshRes.ok) {
+    console.error('[auth] refresh failed', {
+      status: refreshRes.status,
+      path: request.nextUrl.pathname,
+      ua: request.headers.get("user-agent")?.slice(0, 80),
+    });
+    return redirectOnFail();
+  }
 
   const setCookies = refreshRes.headers.getSetCookie();
   return { setCookies, updatedCookieHeader: buildUpdatedCookieHeader(request, setCookies) };
@@ -177,6 +184,20 @@ export async function middleware(request: NextRequest) {
   if (isProtectedPage(pathnameWithoutLocale)) {
     const loginPath =
       locale === routing.defaultLocale ? `/login` : `/${locale}/login`;
+
+    // Prefetch requests must NOT trigger token refresh — concurrent prefetches
+    // (e.g. /admin + /profile simultaneously) would race on the same refresh token,
+    // causing HARD BREACH and revoking all sessions. Redirect prefetches silently;
+    // the real navigation will do the refresh.
+    const isPrefetch = request.headers.get("Next-Router-Prefetch") === "1";
+    if (isPrefetch) {
+      const accessToken = request.cookies.get("Authentication")?.value;
+      if (!accessToken || isTokenExpired(accessToken)) {
+        return NextResponse.redirect(new URL(loginPath, request.url));
+      }
+      return intlMiddleware(request);
+    }
+
     const authResult = await tryRefreshAuth(request, () =>
       NextResponse.redirect(new URL(loginPath, request.url)),
     );

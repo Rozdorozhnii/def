@@ -12,15 +12,55 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_SIZE = 5 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
-  // Use cookies() from next/headers — reads the updated cookies set by middleware
-  // after token refresh, unlike getCurrentUser() which may read stale cookies
   const cookieStore = await cookies();
-  const cookieHeader = cookieStore.toString();
+  let cookieHeader = cookieStore.toString();
+  let newCookies: string[] = [];
 
-  const userRes = await fetch(`${process.env.AUTH_URL}/users/me`, {
+  let userRes = await fetch(`${process.env.AUTH_URL}/users/me`, {
     headers: { cookie: cookieHeader },
     cache: "no-store",
   });
+
+  if (userRes.status === 401) {
+    const refreshToken = cookieStore.get("Refresh")?.value;
+    if (!refreshToken) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const refreshRes = await fetch(`${process.env.AUTH_URL}/auth/refresh`, {
+      method: "POST",
+      headers: {
+        cookie: `Refresh=${refreshToken}`,
+        "user-agent": req.headers.get("user-agent") ?? "unknown",
+      },
+      cache: "no-store",
+    });
+
+    if (!refreshRes.ok) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    newCookies = refreshRes.headers.getSetCookie();
+
+    const cookieMap = new Map<string, string>();
+    for (const raw of cookieHeader.split(";")) {
+      const eq = raw.trim().indexOf("=");
+      if (eq < 0) continue;
+      cookieMap.set(raw.trim().substring(0, eq), raw.trim().substring(eq + 1));
+    }
+    for (const setCookie of newCookies) {
+      const [pair] = setCookie.split(";");
+      const eq = pair.indexOf("=");
+      if (eq < 0) continue;
+      cookieMap.set(pair.substring(0, eq).trim(), pair.substring(eq + 1).trim());
+    }
+    cookieHeader = Array.from(cookieMap.entries()).map(([k, v]) => `${k}=${v}`).join("; ");
+
+    userRes = await fetch(`${process.env.AUTH_URL}/users/me`, {
+      headers: { cookie: cookieHeader },
+      cache: "no-store",
+    });
+  }
 
   if (!userRes.ok) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -71,5 +111,9 @@ export async function POST(req: NextRequest) {
 
   // Public URL that will be embedded in the article HTML as <img src="...">
   const url = `${process.env.S3_PUBLIC_URL}/${key}`;
-  return NextResponse.json({ url });
+  const response = NextResponse.json({ url });
+  for (const setCookie of newCookies) {
+    response.headers.append("set-cookie", setCookie);
+  }
+  return response;
 }

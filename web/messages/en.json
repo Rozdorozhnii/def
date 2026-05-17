@@ -16,16 +16,33 @@
   },
   "Home": {
     "title": "Latest articles",
-    "subtitle": "Stories, updates and reports from Ukraine."
+    "subtitle": "Stories, updates and reports from Ukraine.",
+    "eyebrow": "Volunteer Chronicles",
+    "heroSectionLabel": "Featured article",
+    "carouselSectionLabel": "In focus",
+    "carouselEyebrow": "In focus",
+    "listSectionLabel": "All articles",
+    "carouselMeta": "{count} articles",
+    "listMeta": "{count} articles",
+    "noArticles": "No articles published yet.",
+    "featuredBadge": "Featured",
+    "coverPlaceholder": "Cover",
+    "prevSlide": "Previous",
+    "nextSlide": "Next",
+    "slideLabel": "Slide {n}"
   },
   "NotesList": {
     "empty": "No articles published yet."
   },
   "NotePage": {
     "backToArticles": "← Back to articles",
+    "readTime": "{n} min read",
     "shareLabel": "To help us, please share this article with your network:",
     "shareFacebook": "Facebook",
-    "aiTranslated": "This article was translated by AI and has not yet been reviewed by a human editor."
+    "aiTranslated": "This article was translated by AI and has not yet been reviewed by a human editor.",
+    "coverPlaceholder": "Cover",
+    "readMore": "Read more",
+    "relatedSubtitle": "Similar publications"
   },
   "DonationBlock": {
     "label": "Support the defenders",

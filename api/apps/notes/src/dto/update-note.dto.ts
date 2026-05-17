@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString, IsUrl } from 'class-validator';
 
 import { NoteStatus } from '../models/note.schema';
 
@@ -15,6 +15,10 @@ export class UpdateOriginalDto {
   @IsString()
   @IsNotEmpty()
   body: string;
+
+  @IsOptional()
+  @IsUrl()
+  coverImage?: string;
 }
 
 // Used by translator or admin to add / update a non-uk translation

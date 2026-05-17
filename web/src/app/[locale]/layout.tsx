@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Unbounded } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { getMessages } from "next-intl/server";
@@ -8,6 +8,8 @@ import { routing } from "@/i18n/routing";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { JarUpdateToast } from "@/components/JarUpdateToast";
+import Script from "next/script";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -20,6 +22,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "600", "700", "800"],
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Pray for Ukraine",
@@ -28,6 +36,15 @@ export const metadata: Metadata = {
   description:
     "Stories, updates and reports from Ukraine. Support the defenders.",
 };
+
+// Inline script runs before paint — prevents theme flash on load.
+const themeScript = `(() => {
+  try {
+    const t = localStorage.getItem('theme');
+    const dark = t === 'dark' || ((!t || t === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  } catch {}
+})();`;
 
 export default async function LocaleLayout({
   children,
@@ -58,18 +75,23 @@ export default async function LocaleLayout({
   }
 
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}
+        className={`${geistSans.variable} ${geistMono.variable} ${unbounded.variable} antialiased flex flex-col min-h-screen`}
       >
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
         <NextIntlClientProvider messages={messages}>
-          <Header />
-          <div className="flex-1">{children}</div>
-          <Footer />
-          <JarUpdateToast
-            triggerDelayMs={toastTriggerDelaySeconds * 1000}
-            cooldownMs={toastCooldownSeconds * 1000}
-          />
+          <ThemeProvider>
+            <Header />
+            <div className="flex-1">{children}</div>
+            <Footer />
+            <JarUpdateToast
+              triggerDelayMs={toastTriggerDelaySeconds * 1000}
+              cooldownMs={toastCooldownSeconds * 1000}
+            />
+          </ThemeProvider>
         </NextIntlClientProvider>
       </body>
     </html>

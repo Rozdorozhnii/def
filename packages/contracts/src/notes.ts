@@ -23,6 +23,7 @@ export interface Note {
   status: NoteStatus;
   authorId: string;
   publishedAt: string | null;
+  coverImage: string | null;
   original: NoteOriginal;
   // Keyed by locale string — locales managed dynamically via settings
   translations: Record<string, NoteTranslation>;

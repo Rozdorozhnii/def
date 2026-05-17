@@ -16,15 +16,33 @@
   },
   "Home": {
     "title": "Останні статті",
-    "subtitle": "Розповіді, оновлення та репортажі з України."
+    "subtitle": "Розповіді, оновлення та репортажі з України.",
+    "eyebrow": "Хроніка спільноти",
+    "heroSectionLabel": "Головна стаття",
+    "carouselSectionLabel": "У фокусі",
+    "carouselEyebrow": "У фокусі",
+    "listSectionLabel": "Усі публікації",
+    "carouselMeta": "{count} матеріали",
+    "listMeta": "{count} матеріалів",
+    "noArticles": "Статей ще не опубліковано.",
+    "featuredBadge": "Головне",
+    "coverPlaceholder": "Обкладинка",
+    "prevSlide": "Попередня",
+    "nextSlide": "Наступна",
+    "slideLabel": "Слайд {n}"
   },
   "NotesList": {
     "empty": "Статей ще не опубліковано."
   },
   "NotePage": {
     "backToArticles": "← До статей",
+    "readTime": "{n} хв читання",
     "shareLabel": "Щоб допомогти нам, будь ласка, поділіться цією статтею:",
-    "shareFacebook": "Facebook"
+    "shareFacebook": "Facebook",
+    "aiTranslated": "Цю статтю переклав штучний інтелект і вона ще не перевірена редактором.",
+    "coverPlaceholder": "Обкладинка",
+    "readMore": "Читати далі",
+    "relatedSubtitle": "Схожі публікації"
   },
   "DonationBlock": {
     "label": "Підтримати захисників",

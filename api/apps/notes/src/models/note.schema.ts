@@ -66,6 +66,9 @@ export class NoteDocument extends AbstractDocument {
   @Prop({ type: Date, default: null })
   publishedAt: Date | null;
 
+  @Prop({ type: String, default: null })
+  coverImage: string | null;
+
   // Ukrainian original — the source all translators work from.
   @Prop({ type: NoteOriginalSchema, default: undefined })
   original: NoteOriginal;

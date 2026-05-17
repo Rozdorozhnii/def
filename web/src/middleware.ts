@@ -148,7 +148,10 @@ export async function middleware(request: NextRequest) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
     const setCookies = refreshRes.headers.getSetCookie();
-    const response = NextResponse.next();
+    const updatedCookieHeader = buildUpdatedCookieHeader(request, setCookies);
+    const updatedHeaders = new Headers(request.headers);
+    updatedHeaders.set("cookie", updatedCookieHeader);
+    const response = NextResponse.next({ request: { headers: updatedHeaders } });
     for (const c of setCookies) response.headers.append("set-cookie", c);
     return response;
   }

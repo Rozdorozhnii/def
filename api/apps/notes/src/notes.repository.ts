@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { FilterQuery, Model } from 'mongoose';
 
 import { AbstractRepository } from '@app/common';
 import { NoteDocument } from './models/note.schema';
@@ -11,5 +11,12 @@ export class NotesRepository extends AbstractRepository<NoteDocument> {
 
   constructor(@InjectModel(NoteDocument.name) noteModel: Model<NoteDocument>) {
     super(noteModel);
+  }
+
+  findSorted(filterQuery: FilterQuery<NoteDocument>): Promise<NoteDocument[]> {
+    return this.model
+      .find(filterQuery)
+      .sort({ publishedAt: -1 })
+      .lean<NoteDocument[]>(true);
   }
 }

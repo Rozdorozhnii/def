@@ -85,6 +85,11 @@ function toSlug(title: string): string {
     .replace(/-+/g, '-');
 }
 
+function extractFirstImage(html: string): string | null {
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return match?.[1] ?? null;
+}
+
 function sanitizeSlug(title: string): string {
   return title
     .toLowerCase()
@@ -167,6 +172,7 @@ export class NotesService {
       status: NoteStatus.DRAFT,
       authorId: user._id,
       publishedAt: null,
+      coverImage: dto.coverImage ?? extractFirstImage(dto.body) ?? null,
       original: {
         title: dto.title,
         description: dto.description,
@@ -177,9 +183,9 @@ export class NotesService {
     });
   }
 
-  // Public — returns only PUBLISHED articles.
+  // Public — returns only PUBLISHED articles, newest first.
   findPublished() {
-    return this.notesRepository.find({ status: NoteStatus.PUBLISHED });
+    return this.notesRepository.findSorted({ status: NoteStatus.PUBLISHED });
   }
 
   // Public — returns a single published article by slug.
@@ -248,6 +254,8 @@ export class NotesService {
             description: dto.description,
             body: dto.body,
           },
+          coverImage:
+            dto.coverImage ?? extractFirstImage(dto.body) ?? note.coverImage,
         },
       },
     );
@@ -546,13 +554,15 @@ export class NotesService {
       }
     }
 
-    if (
-      dto.status === NoteStatus.PUBLISHED &&
-      !(note.translations as unknown as Record<string, unknown>)['en']
-    ) {
-      throw new BadRequestException(
-        'Cannot publish without an English translation',
-      );
+    if (dto.status === NoteStatus.PUBLISHED) {
+      if (!(note.translations as unknown as Record<string, unknown>)['en']) {
+        throw new BadRequestException(
+          'Cannot publish without an English translation',
+        );
+      }
+      if (!note.coverImage) {
+        throw new BadRequestException('Cannot publish without a cover image');
+      }
     }
 
     const publishedAt =
@@ -580,7 +590,8 @@ export class NotesService {
       this.revalidateWebCache();
     }
 
-    // When sent to review — notify admins, trigger AI translation + notify translators per locale
+    // When sent to review OR published directly (skipping review) — trigger AI translation.
+    // Skip if transitioning from REVIEW→PUBLISHED: translations were already triggered at REVIEW.
     if (dto.status === NoteStatus.REVIEW) {
       const adminEmails = await firstValueFrom(
         this.authService.send<string[]>('get_admin_emails', {}),
@@ -592,7 +603,14 @@ export class NotesService {
           emails: adminEmails,
         });
       }
+    }
 
+    // Trigger AI translation when entering REVIEW or when published directly (skipping REVIEW).
+    // Skipped for REVIEW→PUBLISHED: translations were already triggered at REVIEW.
+    if (
+      dto.status === NoteStatus.REVIEW ||
+      (dto.status === NoteStatus.PUBLISHED && note.status !== NoteStatus.REVIEW)
+    ) {
       const { supportedLocales } = await this.settingsService.getSettings();
       const existingTranslations = note.translations as unknown as Record<
         string,
@@ -615,16 +633,18 @@ export class NotesService {
           );
         }
 
-        const emails = await firstValueFrom(
-          this.authService.send<string[]>('get_translator_emails', { locale }),
-        );
-        if (emails.length > 0) {
-          this.notificationsService.emit('note.sent_for_translation', {
-            slug,
-            locale,
-            title: note.original.title,
-            emails,
-          });
+        if (dto.status === NoteStatus.REVIEW) {
+          const emails = await firstValueFrom(
+            this.authService.send<string[]>('get_translator_emails', { locale }),
+          );
+          if (emails.length > 0) {
+            this.notificationsService.emit('note.sent_for_translation', {
+              slug,
+              locale,
+              title: note.original.title,
+              emails,
+            });
+          }
         }
       }
     }

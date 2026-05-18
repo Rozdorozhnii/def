@@ -44,8 +44,8 @@ export default async function Home() {
   const notes: Note[] = response.ok ? await response.json() : [];
 
   const [heroNote, ...rest] = notes;
-  const carouselNotes = rest.slice(0, 3);
-  const listNotes = rest.slice(3);
+  const carouselNotes = rest.length >= 4 ? rest.slice(0, 6) : [];
+  const listNotes = rest.length >= 4 ? rest.slice(6) : rest;
 
   const carouselItems = carouselNotes.map((note) => {
     const content =

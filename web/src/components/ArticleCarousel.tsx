@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
@@ -20,25 +20,71 @@ export function ArticleCarousel({
   locale: string;
 }) {
   const t = useTranslations("Home");
-  const [idx, setIdx] = useState(0);
-  const trackRef = useRef<HTMLDivElement>(null);
   const n = items.length;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hasScrollEnd = useRef(false);
+  const [idx, setIdx] = useState(0);
 
-  const goTo = (i: number) => {
-    const next = ((i % n) + n) % n;
-    setIdx(next);
-    const track = trackRef.current;
-    if (track) {
-      const slide = track.children[next] as HTMLElement;
-      if (slide) track.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+  // Infinite loop: [clone of last, ...real items, clone of first]
+  const slides = n > 1 ? [items[n - 1], ...items, items[0]] : items;
+  const OFFSET = n > 1 ? 1 : 0;
+
+  const getSlideWidth = () =>
+    (trackRef.current?.firstElementChild as HTMLElement)?.offsetWidth ?? 0;
+
+  const scrollToSlide = (pos: number, animated: boolean) => {
+    const sw = getSlideWidth();
+    if (!sw) return;
+    trackRef.current?.scrollTo({ left: pos * sw, behavior: animated ? "smooth" : "instant" });
+  };
+
+  // Jump from clone to real counterpart after swipe settles
+  const jumpIfOnClone = () => {
+    const sw = getSlideWidth();
+    if (!sw || n <= 1) return;
+    const pos = Math.round((trackRef.current?.scrollLeft ?? 0) / sw);
+    if (pos === 0) {
+      scrollToSlide(n, false);
+      setIdx(n - 1);
+    } else if (pos === n + 1) {
+      scrollToSlide(1, false);
+      setIdx(0);
     }
   };
 
-  const onScroll = () => {
+  useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
-    const slideWidth = (track.firstChild as HTMLElement)?.offsetWidth || 1;
-    setIdx(Math.round(track.scrollLeft / slideWidth));
+    if (!track || n <= 1) return;
+
+    // Start on first real slide (skip leading clone)
+    scrollToSlide(OFFSET, false);
+
+    // Use scrollend if available, debounce as fallback
+    if ("onscrollend" in track) {
+      hasScrollEnd.current = true;
+      track.addEventListener("scrollend", jumpIfOnClone);
+      return () => track.removeEventListener("scrollend", jumpIfOnClone);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const goTo = (next: number) => {
+    const real = ((next % n) + n) % n;
+    setIdx(real);
+    scrollToSlide(real + OFFSET, true);
+  };
+
+  const onScroll = () => {
+    const sw = getSlideWidth();
+    if (!sw || n <= 1) return;
+    const pos = Math.round((trackRef.current?.scrollLeft ?? 0) / sw);
+    setIdx(Math.min(Math.max(pos - OFFSET, 0), n - 1));
+
+    // Debounce fallback for browsers without scrollend
+    if (!hasScrollEnd.current) {
+      clearTimeout(debounceTimer.current);
+      debounceTimer.current = setTimeout(jumpIfOnClone, 150);
+    }
   };
 
   return (
@@ -75,9 +121,9 @@ export function ArticleCarousel({
         className="flex overflow-x-auto gap-4 pb-2"
         style={{ scrollbarWidth: "none", scrollSnapType: "x mandatory" }}
       >
-        {items.map((item) => (
+        {slides.map((item, i) => (
           <div
-            key={item.slug}
+            key={`${item.slug}-${i}`}
             className="shrink-0 w-full sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]"
             style={{ scrollSnapAlign: "start" }}
           >

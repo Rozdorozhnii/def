@@ -18,6 +18,9 @@
 [data-theme="dark"] {
   --background: #111318;
   --foreground: #e8e9ef;
+  --border: #2a2d35;
+  --surface: #1a1d24;
+  --stripe: #1e2230;
 }
 
 /* ── System preference fallback (no JS / before hydration) ── */
@@ -25,6 +28,9 @@
   :root:not([data-theme="light"]) {
     --background: #111318;
     --foreground: #e8e9ef;
+    --border: #2a2d35;
+    --surface: #1a1d24;
+    --stripe: #1e2230;
   }
 }
 

@@ -43,7 +43,7 @@ export function ArticleHero({ note, locale }: { note: Note; locale: string }) {
           </span>
         </div>
         <h2
-          className="font-display font-bold leading-[1.05] tracking-tight mb-4 text-balance m-0 dark:text-gray-100"
+          className="font-display font-bold leading-[1.05] tracking-tight mb-4 text-balance m-0 dark:text-gray-100 group-hover:text-accent transition duration-200"
           style={{ fontSize: "clamp(28px, 1.3rem + 2.4vw, 48px)" }}
         >
           {content.title}

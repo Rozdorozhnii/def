@@ -9,6 +9,46 @@ import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
 import Youtube from "@tiptap/extension-youtube";
 import Placeholder from "@tiptap/extension-placeholder";
+import { Node, mergeAttributes } from "@tiptap/core";
+
+const IframeNode = Node.create({
+  name: "iframe",
+  group: "block",
+  atom: true,
+  addAttributes() {
+    return {
+      src: { default: null },
+      title: { default: "embed" },
+      aspect: { default: "landscape" }, // "landscape" | "portrait"
+    };
+  },
+  parseHTML() {
+    return [{
+      tag: "div[data-iframe]",
+      getAttrs: (dom) => ({
+        src: (dom as HTMLElement).getAttribute("data-src"),
+        aspect: (dom as HTMLElement).getAttribute("data-aspect") ?? "landscape",
+        title: (dom as HTMLElement).querySelector("iframe")?.getAttribute("title") ?? "embed",
+      }),
+    }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    const aspect = HTMLAttributes.aspect ?? "landscape";
+    return [
+      "div",
+      {
+        "data-iframe": "",
+        "data-src": HTMLAttributes.src,
+        "data-aspect": aspect,
+        class: `iframe-wrapper iframe-wrapper--${aspect}`,
+      },
+      ["iframe", mergeAttributes(
+        { src: HTMLAttributes.src, title: HTMLAttributes.title },
+        { frameborder: "0", allowfullscreen: "true", loading: "lazy" },
+      )],
+    ];
+  },
+});
 
 interface Props {
   value: string;
@@ -80,6 +120,7 @@ export function Editor({ value, onChange, placeholder }: Props) {
       Placeholder.configure({
         placeholder: placeholder ?? "Start writing...",
       }),
+      IframeNode,
     ],
     // Initial HTML content passed from parent (e.g. existing translation body)
     content: value,
@@ -139,6 +180,30 @@ export function Editor({ value, onChange, placeholder }: Props) {
     const url = window.prompt("Enter YouTube URL");
     if (!url) return;
     editor.commands.setYoutubeVideo({ src: url });
+  }
+
+  function handleFacebook() {
+    if (!editor) return;
+    const url = window.prompt("Enter Facebook video URL");
+    if (!url) return;
+    try {
+      const parsed = new URL(url);
+      if (!parsed.hostname.includes("facebook.com")) {
+        alert("Please enter a valid Facebook URL");
+        return;
+      }
+    } catch {
+      alert("Invalid URL");
+      return;
+    }
+    const isPortrait = /\/(reel|reels)\//i.test(new URL(url).pathname);
+    const aspect = isPortrait ? "portrait" : "landscape";
+    const embedSrc = isPortrait
+      ? `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&width=267&height=476&show_text=false`
+      : `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&width=640&height=360&show_text=false`;
+    editor.chain().focus().insertContent(
+      `<div data-iframe="" data-src="${embedSrc}" data-aspect="${aspect}" class="iframe-wrapper iframe-wrapper--${aspect}"><iframe src="${embedSrc}" title="Facebook video" frameborder="0" allowfullscreen="true" loading="lazy"></iframe></div>`
+    ).run();
   }
 
   return (
@@ -279,6 +344,9 @@ export function Editor({ value, onChange, placeholder }: Props) {
 
         <ToolbarButton onClick={handleYoutube} title="Embed YouTube">
           ▶ YouTube
+        </ToolbarButton>
+        <ToolbarButton onClick={handleFacebook} title="Embed Facebook video">
+          f▶
         </ToolbarButton>
 
         <span className="w-px bg-[#dfdbd8] mx-1" />

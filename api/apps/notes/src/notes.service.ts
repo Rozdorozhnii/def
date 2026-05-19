@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ClientProxy } from '@nestjs/microservices';
@@ -21,6 +22,7 @@ import { SettingsService } from './settings/settings.service';
 import { AiTranslationService } from './ai-translation/ai-translation.service';
 import {
   NoteStatus,
+  NoteDocument,
   NoteOriginal,
   NoteTranslation,
   TranslationStatus,
@@ -164,7 +166,7 @@ export class NotesService {
 
     const existing = await this.notesRepository.findOneOrNull({ slug });
     if (existing) {
-      throw new BadRequestException(`Slug "${slug}" already exists`);
+      throw new ConflictException(`Slug "${slug}" already exists`);
     }
 
     return this.notesRepository.create({
@@ -183,9 +185,20 @@ export class NotesService {
     });
   }
 
-  // Public — returns only PUBLISHED articles, newest first.
-  findPublished() {
-    return this.notesRepository.findSorted({ status: NoteStatus.PUBLISHED });
+  // Public — returns paginated PUBLISHED articles, newest first.
+  async findPublished(
+    page = 1,
+    limit = 20,
+  ): Promise<{ data: NoteDocument[]; total: number }> {
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.notesRepository.findSorted(
+        { status: NoteStatus.PUBLISHED },
+        { skip, limit },
+      ),
+      this.notesRepository.count({ status: NoteStatus.PUBLISHED }),
+    ]);
+    return { data, total };
   }
 
   // Public — returns a single published article by slug.
@@ -245,7 +258,9 @@ export class NotesService {
       throw new ForbiddenException('Only the author can edit the original');
     }
 
-    return this.notesRepository.findandUpdate(
+    const isPublished = note.status === NoteStatus.PUBLISHED;
+
+    const updated = await this.notesRepository.findandUpdate(
       { slug },
       {
         $set: {
@@ -256,9 +271,16 @@ export class NotesService {
           },
           coverImage:
             dto.coverImage ?? extractFirstImage(dto.body) ?? note.coverImage,
+          ...(isPublished && { needsRepublish: true }),
         },
       },
     );
+
+    if (isPublished) {
+      this.revalidateWebCache();
+    }
+
+    return updated;
   }
 
   // Adds or updates a translation for a specific locale.
@@ -556,12 +578,14 @@ export class NotesService {
 
     if (dto.status === NoteStatus.PUBLISHED) {
       if (!(note.translations as unknown as Record<string, unknown>)['en']) {
-        throw new BadRequestException(
+        throw new UnprocessableEntityException(
           'Cannot publish without an English translation',
         );
       }
       if (!note.coverImage) {
-        throw new BadRequestException('Cannot publish without a cover image');
+        throw new UnprocessableEntityException(
+          'Cannot publish without a cover image',
+        );
       }
     }
 
@@ -635,7 +659,9 @@ export class NotesService {
 
         if (dto.status === NoteStatus.REVIEW) {
           const emails = await firstValueFrom(
-            this.authService.send<string[]>('get_translator_emails', { locale }),
+            this.authService.send<string[]>('get_translator_emails', {
+              locale,
+            }),
           );
           if (emails.length > 0) {
             this.notificationsService.emit('note.sent_for_translation', {

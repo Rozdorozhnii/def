@@ -1,5 +1,6 @@
 {
   "Header": {
+    "home": "Головна",
     "articles": "Статті",
     "about": "Про нас"
   },
@@ -25,6 +26,9 @@
     "carouselMeta": "{count, plural, one {# матеріал} few {# матеріали} many {# матеріалів} other {# матеріалів}}",
     "listMeta": "{count, plural, one {# матеріал} few {# матеріали} many {# матеріалів} other {# матеріалів}}",
     "noArticles": "Статей ще не опубліковано.",
+    "viewAll": "Усі публікації →",
+    "moreArticles": "{count, plural, one {і ще # публікація} few {і ще # публікації} many {і ще # публікацій} other {і ще # публікацій}}",
+    "noMoreArticles": "Поки що більше немає публікацій.",
     "featuredBadge": "Головне",
     "coverPlaceholder": "Обкладинка",
     "prevSlide": "Попередня",
@@ -33,6 +37,17 @@
   },
   "NotesList": {
     "empty": "Статей ще не опубліковано."
+  },
+  "Notes": {
+    "title": "Усі публікації",
+    "eyebrow": "Хроніка спільноти",
+    "subtitle": "Розповіді, оновлення та репортажі з України.",
+    "empty": "Статей ще не опубліковано.",
+    "showing": "{from}–{to} з {total}",
+    "perPage": "На сторінці:",
+    "prevPage": "Попередня",
+    "nextPage": "Наступна",
+    "goToPage": "Перейти на сторінку"
   },
   "NotePage": {
     "backToArticles": "← До статей",

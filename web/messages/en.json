@@ -1,5 +1,6 @@
 {
   "Header": {
+    "home": "Home",
     "articles": "Articles",
     "about": "About"
   },
@@ -25,6 +26,9 @@
     "carouselMeta": "{count, plural, one {# article} other {# articles}}",
     "listMeta": "{count, plural, one {# article} other {# articles}}",
     "noArticles": "No articles published yet.",
+    "viewAll": "All articles →",
+    "moreArticles": "{count, plural, one {and # more article} other {and # more articles}}",
+    "noMoreArticles": "No more articles for now.",
     "featuredBadge": "Featured",
     "coverPlaceholder": "Cover",
     "prevSlide": "Previous",
@@ -33,6 +37,17 @@
   },
   "NotesList": {
     "empty": "No articles published yet."
+  },
+  "Notes": {
+    "title": "All articles",
+    "eyebrow": "Volunteer Chronicles",
+    "subtitle": "Stories, updates and reports from Ukraine.",
+    "empty": "No articles published yet.",
+    "showing": "{from}–{to} of {total}",
+    "perPage": "Per page:",
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "goToPage": "Go to page"
   },
   "NotePage": {
     "backToArticles": "← Back to articles",

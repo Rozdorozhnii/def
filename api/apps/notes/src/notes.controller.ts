@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 
@@ -34,10 +35,13 @@ export class NotesController {
     return { status: 'ok' };
   }
 
-  // Public — no auth required. Returns only PUBLISHED articles.
+  // Public — no auth required. Returns paginated PUBLISHED articles.
   @Get('published')
-  findPublished() {
-    return this.notesService.findPublished();
+  findPublished(@Query('page') page?: string, @Query('limit') limit?: string) {
+    return this.notesService.findPublished(
+      page ? Math.max(1, parseInt(page, 10)) : 1,
+      limit ? Math.min(50, Math.max(1, parseInt(limit, 10))) : 20,
+    );
   }
 
   // Public — returns a single published article by slug.

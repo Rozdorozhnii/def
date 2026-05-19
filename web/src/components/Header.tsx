@@ -10,7 +10,8 @@ export function Header() {
   const t = useTranslations("Header");
 
   const NAV_LINKS = [
-    { href: "/", label: t("articles") },
+    { href: "/", label: t("home") },
+    { href: "/notes", label: t("articles") },
     { href: "/about", label: t("about") },
   ];
 

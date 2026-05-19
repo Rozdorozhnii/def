@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { getTranslations, getLocale } from "next-intl/server";
 
 import { getBaseUrl } from "@/shared/server/getBaseUrl";
 import type { Note } from "@contracts/notes";
+import { Link } from "@/i18n/navigation";
 import { ArticleHero } from "@/components/ArticleHero";
 import { ArticleCarousel } from "@/components/ArticleCarousel";
 import { ArticleListRow } from "@/components/ArticleListRow";
@@ -12,7 +14,7 @@ function SectionBar({
   meta,
 }: {
   num: string;
-  label: string;
+  label: ReactNode;
   meta?: string;
 }) {
   return (
@@ -37,15 +39,17 @@ export default async function Home() {
   const locale = await getLocale();
   const baseUrl = await getBaseUrl();
 
-  const response = await fetch(`${baseUrl}/api/notes`, {
+  const response = await fetch(`${baseUrl}/api/notes?limit=12`, {
     next: { tags: ["notes"], revalidate: 3600 },
   });
 
-  const notes: Note[] = response.ok ? await response.json() : [];
+  const raw = response.ok ? await response.json() : null;
+  const notes: Note[] = Array.isArray(raw) ? raw : (raw?.data ?? []);
+  const total: number = Array.isArray(raw) ? raw.length : (raw?.total ?? 0);
 
   const [heroNote, ...rest] = notes;
   const carouselNotes = rest.length >= 4 ? rest.slice(0, 6) : [];
-  const listNotes = rest.length >= 4 ? rest.slice(6) : rest;
+  const listNotes = (rest.length >= 4 ? rest.slice(6) : rest).slice(0, 5);
 
   const carouselItems = carouselNotes.map((note) => {
     const content =
@@ -103,11 +107,20 @@ export default async function Home() {
       )}
 
       {/* List */}
-      {listNotes.length > 0 && (
+      {notes.length === 0 ? (
+        <p className="text-gray-400 text-sm py-8">{t("noArticles")}</p>
+      ) : listNotes.length > 0 ? (
         <section className="mb-10 sm:mb-16">
           <SectionBar
             num="03"
-            label={t("listSectionLabel")}
+            label={
+              <Link
+                href="/notes"
+                className="hover:text-accent transition duration-200"
+              >
+                {t("listSectionLabel")}
+              </Link>
+            }
             meta={t("listMeta", { count: listNotes.length })}
           />
           <div>
@@ -120,11 +133,26 @@ export default async function Home() {
               />
             ))}
           </div>
+          <div className="mt-6 flex items-center justify-between">
+            {total > notes.length ? (
+              <span className="text-sm text-gray-400 dark:text-gray-500 font-mono">
+                {t("moreArticles", { count: total - notes.length })}
+              </span>
+            ) : (
+              <span />
+            )}
+            <Link
+              href="/notes"
+              className="text-sm font-mono text-accent hover:underline"
+            >
+              {t("viewAll")}
+            </Link>
+          </div>
         </section>
-      )}
-
-      {notes.length === 0 && (
-        <p className="text-gray-400 text-sm py-8">{t("noArticles")}</p>
+      ) : (
+        <p className="text-sm text-gray-400 dark:text-gray-500 font-mono py-6 border-t border-border dark:border-gray-800">
+          {t("noMoreArticles")}
+        </p>
       )}
     </main>
   );

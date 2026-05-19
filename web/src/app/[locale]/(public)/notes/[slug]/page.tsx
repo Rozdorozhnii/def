@@ -97,7 +97,10 @@ export default async function NotePage({
   if (!response.ok) throw new Error("Failed to load note");
 
   const note: Note = await response.json();
-  const allNotes: Note[] = allNotesRes.ok ? await allNotesRes.json() : [];
+  const allNotesRaw = allNotesRes.ok ? await allNotesRes.json() : null;
+  const allNotes: Note[] = Array.isArray(allNotesRaw)
+    ? allNotesRaw
+    : (allNotesRaw?.data ?? []);
 
   const translation =
     locale === "uk"

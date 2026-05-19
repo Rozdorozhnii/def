@@ -13,10 +13,19 @@ export class NotesRepository extends AbstractRepository<NoteDocument> {
     super(noteModel);
   }
 
-  findSorted(filterQuery: FilterQuery<NoteDocument>): Promise<NoteDocument[]> {
+  findSorted(
+    filterQuery: FilterQuery<NoteDocument>,
+    options: { skip?: number; limit?: number } = {},
+  ): Promise<NoteDocument[]> {
     return this.model
       .find(filterQuery)
       .sort({ publishedAt: -1 })
+      .skip(options.skip ?? 0)
+      .limit(options.limit ?? 0)
       .lean<NoteDocument[]>(true);
+  }
+
+  async count(filterQuery: FilterQuery<NoteDocument>): Promise<number> {
+    return this.model.countDocuments(filterQuery);
   }
 }

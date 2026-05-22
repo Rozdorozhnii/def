@@ -40,7 +40,7 @@ export default async function NotesPage({
 
   const response = await fetch(
     `${baseUrl}/api/notes?page=${page}&limit=${limit}`,
-    { next: { tags: ["notes"], revalidate: 3600 } },
+    { cache: "no-store" },
   );
 
   const raw = response.ok ? await response.json() : null;

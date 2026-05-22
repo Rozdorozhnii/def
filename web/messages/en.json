@@ -61,12 +61,10 @@
   },
   "DonationBlock": {
     "label": "Support the defenders",
-    "donate": "Donate →"
-  },
-  "SharePromptBlock": {
-    "heading": "Help spread the word",
-    "body": "Know someone abroad? Share this article in English — every link brings us closer to our goal.",
-    "readInEnglish": "→ Read in English"
+    "tagline": "Donate a cup of your coffee to the defenders of light in a few clicks ☕",
+    "donate": "Donate via Monobank →",
+    "raised": "Raised",
+    "goal": "Goal"
   },
   "NotFound": {
     "heading": "404",

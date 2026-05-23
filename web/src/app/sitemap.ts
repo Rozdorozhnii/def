@@ -22,7 +22,8 @@ function availableLocales(note: Note): string[] {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [notesRes, settingsRes] = await Promise.all([
-    fetch(`${NOTES_URL}/notes/published`, {
+    fetch(`${NOTES_URL}/notes/published/all`, {
+      headers: { "x-internal-token": process.env.ISR_SECRET ?? "" },
       next: { tags: ["notes"], revalidate: 3600 },
     }),
     fetch(`${NOTES_URL}/notes/settings`, {

@@ -185,6 +185,11 @@ export class NotesService {
     });
   }
 
+  // Public — returns ALL published articles without pagination (used by sitemap.xml).
+  findAllPublished(): Promise<NoteDocument[]> {
+    return this.notesRepository.findSorted({ status: NoteStatus.PUBLISHED });
+  }
+
   // Public — returns paginated PUBLISHED articles, newest first.
   async findPublished(
     page = 1,

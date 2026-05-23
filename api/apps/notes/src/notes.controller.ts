@@ -5,10 +5,13 @@ import {
   Patch,
   Delete,
   Body,
+  Headers,
   Param,
   Query,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 import { NotesService } from './notes.service';
 import { CreateNoteDto } from './dto/create-note.dto';
@@ -28,7 +31,10 @@ import {
 
 @Controller('notes')
 export class NotesController {
-  constructor(private readonly notesService: NotesService) {}
+  constructor(
+    private readonly notesService: NotesService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Get('health')
   health() {
@@ -42,6 +48,17 @@ export class NotesController {
       page ? Math.max(1, parseInt(page, 10)) : 1,
       limit ? Math.min(50, Math.max(1, parseInt(limit, 10))) : 20,
     );
+  }
+
+  // Internal — returns ALL published articles without pagination (used by sitemap).
+  // Protected by shared secret in `x-internal-token` header (matches ISR_SECRET).
+  // NOTE: must be declared BEFORE `published/:slug` to avoid being matched as slug='all'.
+  @Get('published/all')
+  findAllPublished(@Headers('x-internal-token') token?: string) {
+    if (token !== this.configService.getOrThrow<string>('ISR_SECRET')) {
+      throw new UnauthorizedException();
+    }
+    return this.notesService.findAllPublished();
   }
 
   // Public — returns a single published article by slug.

@@ -187,14 +187,14 @@ export async function middleware(request: NextRequest) {
 
     // Prefetch requests must NOT trigger token refresh — concurrent prefetches
     // (e.g. /admin + /profile simultaneously) would race on the same refresh token,
-    // causing HARD BREACH and revoking all sessions. Redirect prefetches silently;
-    // the real navigation will do the refresh.
+    // causing HARD BREACH and revoking all sessions.
+    //
+    // Must also NOT redirect on prefetch — Next.js caches HTTP redirects from
+    // prefetch responses in the router cache and follows them on actual navigation
+    // without re-running middleware, causing spurious login flashes even when the
+    // refresh token is valid. The real navigation re-runs middleware and refreshes.
     const isPrefetch = request.headers.get("Next-Router-Prefetch") === "1";
     if (isPrefetch) {
-      const accessToken = request.cookies.get("Authentication")?.value;
-      if (!accessToken || isTokenExpired(accessToken)) {
-        return NextResponse.redirect(new URL(loginPath, request.url));
-      }
       return intlMiddleware(request);
     }
 

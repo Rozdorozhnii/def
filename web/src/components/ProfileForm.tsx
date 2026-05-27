@@ -11,10 +11,10 @@ interface Props {
   user: AuthUser;
 }
 
-const inputClass = "border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none w-full";
+const inputClass = "border border-border rounded-lg px-2.5 py-[7px] outline-none w-full";
 const labelClass = "text-sm text-gray-500 mb-1 block";
-const editBtnClass = "text-sm text-[#ff4102] hover:underline cursor-pointer";
-const saveBtnClass = "cursor-pointer font-bold px-6 h-[40px] rounded-[38px] text-white border border-[#ff4102] bg-[#ff4102] shadow-md hover:bg-white hover:text-[#ff4102] transition duration-300 disabled:cursor-not-allowed disabled:opacity-50";
+const editBtnClass = "text-sm text-accent hover:underline cursor-pointer";
+const saveBtnClass = "cursor-pointer font-bold px-6 h-[40px] rounded-[38px] text-white border border-accent bg-accent shadow-md hover:bg-white hover:text-accent transition duration-300 disabled:cursor-not-allowed disabled:opacity-50";
 const cancelBtnClass = "cursor-pointer text-sm text-gray-500 hover:text-black transition duration-200";
 
 export function ProfileForm({ user }: Props) {
@@ -141,7 +141,7 @@ export function ProfileForm({ user }: Props) {
     <div className="space-y-6">
 
       {/* Personal info */}
-      <section className="p-6 rounded-lg border border-[#dfdbd8] bg-white shadow-sm">
+      <section className="p-6 rounded-lg border border-border bg-white shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-semibold">Personal info</h2>
           {!editingInfo && (
@@ -187,7 +187,7 @@ export function ProfileForm({ user }: Props) {
       </section>
 
       {/* Email */}
-      <section className="p-6 rounded-lg border border-[#dfdbd8] bg-white shadow-sm">
+      <section className="p-6 rounded-lg border border-border bg-white shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-semibold">Email</h2>
           {!editingEmail && (
@@ -222,7 +222,7 @@ export function ProfileForm({ user }: Props) {
       </section>
 
       {/* Password */}
-      <section className="p-6 rounded-lg border border-[#dfdbd8] bg-white shadow-sm">
+      <section className="p-6 rounded-lg border border-border bg-white shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-semibold">Password</h2>
           {!editingPassword && (

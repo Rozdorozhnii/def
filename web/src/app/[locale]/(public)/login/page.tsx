@@ -10,7 +10,7 @@ import { PasswordRequirements } from "@/components/PasswordRequirements";
 
 type AuthMode = "login" | "register" | "reset";
 
-const inputClass = "border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none w-full";
+const inputClass = "border border-border rounded-lg px-2.5 py-[7px] outline-none w-full";
 const labelClass = "mb-2.5 block font-bold";
 const eyeClass = (visible: boolean) =>
   `block absolute cursor-pointer right-2 top-[51px] w-[30px] h-[30px] bg-no-repeat bg-center bg-[length:26px_26px] ${
@@ -188,8 +188,8 @@ export default function LoginPage() {
                       : !email
                 }
                 className="cursor-pointer font-bold w-full h-[50px] rounded-[38px] text-white
-                  border border-[#ff4102] bg-[#ff4102] shadow-md
-                  hover:bg-white hover:text-[#ff4102] hover:shadow-xl transition duration-300
+                  border border-accent bg-accent shadow-md
+                  hover:bg-white hover:text-accent hover:shadow-xl transition duration-300
                   disabled:cursor-not-allowed"
               >
                 {mode === "login" && t("loginBtn")}

@@ -12,9 +12,9 @@ export default async function NotesItem(note: Note) {
   return (
     <Link
       href={`/notes/${note.slug}`}
-      className="group block p-6 rounded-xl border border-[#dfdbd8] bg-white hover:border-[#ff4102] hover:shadow-md transition duration-200"
+      className="group block p-6 rounded-xl border border-border bg-white hover:border-accent hover:shadow-md transition duration-200"
     >
-      <h2 className="text-lg font-semibold group-hover:text-[#ff4102] transition duration-200 line-clamp-2">
+      <h2 className="text-lg font-semibold group-hover:text-accent transition duration-200 line-clamp-2">
         {translation?.title}
       </h2>
 

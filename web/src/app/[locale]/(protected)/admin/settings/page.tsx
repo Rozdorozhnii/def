@@ -30,7 +30,7 @@ export default async function SettingsPage() {
         knownLocales={settings.knownLocales ?? settings.supportedLocales ?? []}
         supportedLocales={settings.supportedLocales ?? []}
       />
-      <div className="mt-10 pt-10 border-t border-[#dfdbd8]">
+      <div className="mt-10 pt-10 border-t border-border">
         <ToastSettingsEditor
           initialTriggerDelay={settings.toastTriggerDelaySeconds ?? 240}
           initialCooldown={settings.toastCooldownSeconds ?? 600}

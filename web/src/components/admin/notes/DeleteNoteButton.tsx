@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 interface Props {
   slug: string;
@@ -59,7 +59,7 @@ export function DeleteNoteButton({ slug, title }: Props) {
                 onClick={() => setOpen(false)}
                 disabled={loading}
                 className="cursor-pointer font-bold px-6 py-2 rounded text-sm
-                  border border-[#dfdbd8] hover:bg-gray-50 transition duration-300
+                  border border-border hover:bg-gray-50 transition duration-300
                   disabled:opacity-50"
               >
                 Cancel

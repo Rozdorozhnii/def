@@ -31,7 +31,7 @@ export function AuthStatus() {
   };
 
   if (isLoading) {
-    return <div className="h-5 w-5 rounded-full border-2 border-[#ff4102] border-t-transparent animate-spin" />;
+    return <div className="h-5 w-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />;
   }
 
   if (!user?.user) {
@@ -48,7 +48,7 @@ export function AuthStatus() {
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 text-gray-600 hover:text-black transition cursor-pointer"
       >
-        <span className="w-7 h-7 rounded-full bg-[#ff4102] text-white text-xs flex items-center justify-center font-bold select-none">
+        <span className="w-7 h-7 rounded-full bg-accent text-white text-xs flex items-center justify-center font-bold select-none">
           {[user.user.firstName, user.user.lastName]
             .filter(Boolean)
             .map((n) => n![0].toUpperCase())
@@ -65,8 +65,8 @@ export function AuthStatus() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-10 w-44 rounded-lg shadow-lg border border-[#dfdbd8] bg-white py-1 z-50">
-          <p className="px-4 py-2 text-xs text-gray-400 truncate border-b border-[#dfdbd8]">
+        <div className="absolute right-0 top-10 w-44 rounded-lg shadow-lg border border-border bg-white py-1 z-50">
+          <p className="px-4 py-2 text-xs text-gray-400 truncate border-b border-border">
             {user.user.email}
           </p>
           <Link

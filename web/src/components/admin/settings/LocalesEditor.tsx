@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 interface Props {
   knownLocales: string[];
@@ -105,7 +105,7 @@ export function LocalesEditor({ knownLocales, supportedLocales }: Props) {
                 checked={isEnabled}
                 onChange={() => toggle(code)}
                 disabled={isLocked}
-                className="w-4 h-4 accent-[#ff4102]"
+                className="w-4 h-4 accent-accent"
               />
               <span
                 className={`text-sm font-mono ${isEnabled ? "text-black" : "text-gray-400"}`}
@@ -130,13 +130,13 @@ export function LocalesEditor({ knownLocales, supportedLocales }: Props) {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
           placeholder="e.g. de, fr, it"
-          className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm w-40"
+          className="border border-border rounded-lg px-2.5 py-[7px] outline-none text-sm w-40"
         />
         <button
           type="button"
           onClick={add}
           className="cursor-pointer font-bold px-4 py-[7px] rounded text-sm
-            border border-[#dfdbd8] hover:bg-gray-50 transition"
+            border border-border hover:bg-gray-50 transition"
         >
           Add
         </button>
@@ -151,8 +151,8 @@ export function LocalesEditor({ knownLocales, supportedLocales }: Props) {
         onClick={handleSave}
         disabled={saving}
         className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
-          border border-[#ff4102] bg-[#ff4102] shadow-md
-          hover:bg-white hover:text-[#ff4102] transition duration-300
+          border border-accent bg-accent shadow-md
+          hover:bg-white hover:text-accent transition duration-300
           disabled:cursor-not-allowed disabled:opacity-50"
       >
         {saving ? "Saving…" : "Save"}

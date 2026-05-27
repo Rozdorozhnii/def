@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-
-const selectClass =
-  "border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm bg-white";
+import { useSearchParams } from "next/navigation";
+import { useRouter, usePathname } from "@/i18n/navigation";
+import { FormSelect } from "@/components/ui/FormControls";
 
 interface Props {
   isSuperAdmin: boolean;
@@ -40,29 +39,27 @@ export function NotesFilters({
 
   return (
     <div className="flex items-center gap-3 mb-4">
-      <select
+      <FormSelect
         value={currentStatus}
         onChange={(e) => update("status", e.target.value)}
-        className={selectClass}
       >
         <option value="all">All statuses</option>
         {isSuperAdmin && <option value="draft">Draft</option>}
         <option value="review">In Review</option>
         <option value="published">Published</option>
-      </select>
+      </FormSelect>
 
       {showTranslationFilter && (
-        <select
+        <FormSelect
           value={currentTranslationStatus}
           onChange={(e) => update("translation", e.target.value)}
-          className={selectClass}
         >
           <option value="all">All translations</option>
           <option value="ai_draft">AI draft</option>
           <option value="draft">Draft</option>
           <option value="pending_review">Pending review</option>
           <option value="approved">Approved</option>
-        </select>
+        </FormSelect>
       )}
 
       <span className="text-sm text-gray-500">

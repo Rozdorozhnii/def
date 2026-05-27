@@ -43,10 +43,10 @@ function ConfirmEmailContent() {
 
   return (
     <main className="min-h-[60vh] flex items-center justify-center px-4">
-      <div className="max-w-md w-full text-center p-8 rounded-lg shadow-md bg-white border border-[#dfdbd8]">
+      <div className="max-w-md w-full text-center p-8 rounded-lg shadow-md bg-white border border-border">
         {status === "verifying" && (
           <>
-            <div className="mx-auto mb-4 h-10 w-10 rounded-full border-4 border-[#ff4102] border-t-transparent animate-spin" />
+            <div className="mx-auto mb-4 h-10 w-10 rounded-full border-4 border-accent border-t-transparent animate-spin" />
             <h1 className="text-xl font-bold mb-2">{t("verifyingTitle")}</h1>
             <p className="text-sm text-gray-500">{t("verifyingSubtitle")}</p>
           </>
@@ -65,7 +65,7 @@ function ConfirmEmailContent() {
             <p className="text-sm text-gray-500 mb-6">{t("errorSubtitle")}</p>
             <Link
               href="/profile"
-              className="cursor-pointer inline-block font-bold px-6 py-2.5 rounded text-sm text-white border border-[#ff4102] bg-[#ff4102] shadow-md hover:bg-white hover:text-[#ff4102] transition duration-300"
+              className="cursor-pointer inline-block font-bold px-6 py-2.5 rounded text-sm text-white border border-accent bg-accent shadow-md hover:bg-white hover:text-accent transition duration-300"
             >
               {t("backToProfile")}
             </Link>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { Editor } from "@/components/Editor";
+import { FormInput, FieldLabel } from "@/components/ui/FormControls";
 
 export default function NewNotePage() {
   const router = useRouter();
@@ -48,34 +49,24 @@ export default function NewNotePage() {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <label htmlFor="title" className="font-medium text-sm">
-            Title (UK)
-          </label>
-          <input
-            id="title"
-            name="title"
-            type="text"
-            required
-            className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm"
-          />
+          <FieldLabel htmlFor="title">Title (UK)</FieldLabel>
+          <FormInput id="title" name="title" type="text" required />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="description" className="font-medium text-sm">
-            Description (UK) — SEO summary, 150–160 chars
-          </label>
-          <input
-            id="description"
-            name="description"
-            type="text"
-            required
-            className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm"
-          />
+          <FieldLabel htmlFor="description" hint="SEO summary, 150–160 chars">
+            Description (UK)
+          </FieldLabel>
+          <FormInput id="description" name="description" type="text" required />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="font-medium text-sm">Body (UK)</label>
-          <Editor value={body} onChange={setBody} placeholder="Write the article in Ukrainian..." />
+          <FieldLabel>Body (UK)</FieldLabel>
+          <Editor
+            value={body}
+            onChange={setBody}
+            placeholder="Write the article in Ukrainian..."
+          />
         </div>
 
         {error && <p className="text-red-500 text-sm">{error}</p>}
@@ -85,8 +76,8 @@ export default function NewNotePage() {
             type="submit"
             disabled={loading}
             className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
-              border border-[#ff4102] bg-[#ff4102] shadow-md
-              hover:bg-white hover:text-[#ff4102] transition duration-300
+              border border-accent bg-accent shadow-md
+              hover:bg-white hover:text-accent transition duration-300
               disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Creating…" : "Create draft"}

@@ -9,6 +9,7 @@ import { OriginalReadOnly } from "@/components/admin/notes/OriginalReadOnly";
 import { TranslationPanel } from "@/components/admin/notes/TranslationPanel";
 import { NoteEditorLayout } from "@/components/admin/notes/NoteEditorLayout";
 import { StatusPanel } from "@/components/admin/notes/StatusPanel";
+import { NOTE_STATUS_LABEL } from "@/lib/notes/statusLabels";
 
 export default async function EditNotePage({
   params,
@@ -111,8 +112,8 @@ export default async function EditNotePage({
         <h1 className="text-2xl font-bold">
           {note.original?.title ?? note.slug}
         </h1>
-        <p className="text-sm text-gray-500 mt-1 capitalize">
-          Status: {note.status.replace("_", " ")}
+        <p className="text-sm text-gray-500 mt-1">
+          Status: {NOTE_STATUS_LABEL[note.status]}
         </p>
       </div>
 

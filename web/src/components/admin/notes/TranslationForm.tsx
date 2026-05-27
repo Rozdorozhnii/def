@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 import type { NoteTranslation } from "@contracts/notes";
 import { Editor } from "@/components/Editor";
+import { FormInput, FieldLabel } from "@/components/ui/FormControls";
 
 interface Props {
   slug: string;
@@ -176,38 +177,31 @@ export function TranslationForm({ slug, locale, initial, isAdmin }: Props) {
       ) : (
         <form onSubmit={handleSubmit} onChange={() => { setIsDirty(true); setSuccess(false); }} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <label htmlFor={`${locale}-title`} className="font-medium text-sm">
-              Title
-            </label>
-            <input
+            <FieldLabel htmlFor={`${locale}-title`}>Title</FieldLabel>
+            <FormInput
               id={`${locale}-title`}
               name="title"
               type="text"
               required
               defaultValue={initial?.title ?? ""}
-              className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label
-              htmlFor={`${locale}-description`}
-              className="font-medium text-sm"
-            >
+            <FieldLabel htmlFor={`${locale}-description`}>
               Description
-            </label>
-            <input
+            </FieldLabel>
+            <FormInput
               id={`${locale}-description`}
               name="description"
               type="text"
               required
               defaultValue={initial?.description ?? ""}
-              className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="font-medium text-sm">Body</label>
+            <FieldLabel>Body</FieldLabel>
             <Editor
               value={body}
               onChange={(val) => { setBody(val); setIsDirty(true); setSuccess(false); }}
@@ -223,8 +217,8 @@ export function TranslationForm({ slug, locale, initial, isAdmin }: Props) {
               type="submit"
               disabled={saving}
               className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
-                border border-[#ff4102] bg-[#ff4102] shadow-md
-                hover:bg-white hover:text-[#ff4102] transition duration-300
+                border border-accent bg-accent shadow-md
+                hover:bg-white hover:text-accent transition duration-300
                 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? "Saving…" : "Save"}

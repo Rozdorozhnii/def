@@ -13,14 +13,14 @@ export function OriginalReadOnly({ original }: Props) {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <p className="font-medium text-sm">Title</p>
-          <p className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] text-sm bg-gray-50">
+          <p className="border border-border rounded-lg px-2.5 py-[7px] text-sm bg-gray-50">
             {original.title}
           </p>
         </div>
 
         <div className="flex flex-col gap-1">
           <p className="font-medium text-sm">Description</p>
-          <p className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] text-sm bg-gray-50">
+          <p className="border border-border rounded-lg px-2.5 py-[7px] text-sm bg-gray-50">
             {original.description}
           </p>
         </div>
@@ -28,7 +28,7 @@ export function OriginalReadOnly({ original }: Props) {
         <div className="flex flex-col gap-1">
           <p className="font-medium text-sm">Body</p>
           <div
-            className="border border-[#dfdbd8] rounded-lg p-4 prose max-w-none text-sm bg-gray-50 min-h-64"
+            className="border border-border rounded-lg p-4 prose max-w-none text-sm bg-gray-50 min-h-64"
             dangerouslySetInnerHTML={{ __html: original.body }}
           />
         </div>

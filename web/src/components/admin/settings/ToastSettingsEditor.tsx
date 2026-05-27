@@ -58,7 +58,7 @@ export function ToastSettingsEditor({
             max={3600}
             value={triggerDelay}
             onChange={(e) => { setTriggerDelay(Number(e.target.value)); setSuccess(false); }}
-            className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm w-28"
+            className="border border-border rounded-lg px-2.5 py-[7px] outline-none text-sm w-28"
           />
           <span className="text-sm text-gray-400">seconds (default 240)</span>
         </label>
@@ -71,7 +71,7 @@ export function ToastSettingsEditor({
             max={86400}
             value={cooldown}
             onChange={(e) => { setCooldown(Number(e.target.value)); setSuccess(false); }}
-            className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm w-28"
+            className="border border-border rounded-lg px-2.5 py-[7px] outline-none text-sm w-28"
           />
           <span className="text-sm text-gray-400">seconds (default 600)</span>
         </label>
@@ -84,8 +84,8 @@ export function ToastSettingsEditor({
         onClick={handleSave}
         disabled={saving}
         className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
-          border border-[#ff4102] bg-[#ff4102] shadow-md
-          hover:bg-white hover:text-[#ff4102] transition duration-300
+          border border-accent bg-accent shadow-md
+          hover:bg-white hover:text-accent transition duration-300
           disabled:cursor-not-allowed disabled:opacity-50"
       >
         {saving ? "Saving…" : "Save"}

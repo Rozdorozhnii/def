@@ -76,8 +76,8 @@ function ToolbarButton({
       className={`px-2 py-1 rounded text-sm border transition duration-150
         ${
           active
-            ? "bg-[#ff4102] text-white border-[#ff4102]"
-            : "border-[#dfdbd8] hover:bg-gray-100"
+            ? "bg-accent text-white border-accent"
+            : "border-border hover:bg-gray-100"
         }`}
     >
       {children}
@@ -207,9 +207,9 @@ export function Editor({ value, onChange, placeholder }: Props) {
   }
 
   return (
-    <div className="border border-[#dfdbd8] rounded-lg overflow-hidden">
+    <div className="border border-border rounded-lg overflow-hidden">
       {/* Toolbar */}
-      <div className="flex flex-wrap gap-1 p-2 border-b border-[#dfdbd8] bg-gray-50">
+      <div className="flex flex-wrap gap-1 p-2 border-b border-border bg-gray-50">
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBold().run()}
           active={editor.isActive("bold")}
@@ -239,7 +239,7 @@ export function Editor({ value, onChange, placeholder }: Props) {
           <s>S</s>
         </ToolbarButton>
 
-        <span className="w-px bg-[#dfdbd8] mx-1" />
+        <span className="w-px bg-border mx-1" />
 
         <ToolbarButton
           onClick={() =>
@@ -269,7 +269,7 @@ export function Editor({ value, onChange, placeholder }: Props) {
           H3
         </ToolbarButton>
 
-        <span className="w-px bg-[#dfdbd8] mx-1" />
+        <span className="w-px bg-border mx-1" />
 
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBulletList().run()}
@@ -293,7 +293,7 @@ export function Editor({ value, onChange, placeholder }: Props) {
           ❝
         </ToolbarButton>
 
-        <span className="w-px bg-[#dfdbd8] mx-1" />
+        <span className="w-px bg-border mx-1" />
 
         <ToolbarButton
           onClick={() => editor.chain().focus().setTextAlign("left").run()}
@@ -317,7 +317,7 @@ export function Editor({ value, onChange, placeholder }: Props) {
           →
         </ToolbarButton>
 
-        <span className="w-px bg-[#dfdbd8] mx-1" />
+        <span className="w-px bg-border mx-1" />
 
         <ToolbarButton
           onClick={handleSetLink}
@@ -349,7 +349,7 @@ export function Editor({ value, onChange, placeholder }: Props) {
           f▶
         </ToolbarButton>
 
-        <span className="w-px bg-[#dfdbd8] mx-1" />
+        <span className="w-px bg-border mx-1" />
 
         <ToolbarButton
           onClick={() => editor.chain().focus().undo().run()}

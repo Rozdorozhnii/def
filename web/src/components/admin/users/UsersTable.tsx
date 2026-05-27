@@ -30,7 +30,7 @@ interface LocalesModalState {
 const PAGE_SIZES = [10, 25, 50] as const;
 
 const selectClass =
-  "border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm bg-white";
+  "border border-border rounded-lg px-2.5 py-[7px] outline-none text-sm bg-white";
 
 export function UsersTable({ users, supportedLocales = [] }: Props) {
   const [filter, setFilter] = useState<FilterValue>("all");
@@ -190,7 +190,7 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
       {/* Users table */}
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b border-[#dfdbd8]">
+          <tr className="border-b border-border">
             <th className="py-2 pr-4 text-sm font-bold">Email</th>
             <th className="py-2 pr-4 text-sm font-bold">Role</th>
             <th className="py-2 pr-4 text-sm font-bold">Locales</th>
@@ -207,7 +207,7 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
             return (
               <tr
                 key={u.id}
-                className="border-b border-[#dfdbd8] hover:bg-gray-50"
+                className="border-b border-border hover:bg-gray-50"
               >
                 <td className="py-2 pr-4 text-sm">{u.email}</td>
                 <td className="py-2 pr-4 text-sm">
@@ -239,8 +239,8 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
                       onClick={() => openRoleModal(u)}
                       disabled={isSaving}
                       className="cursor-pointer text-sm font-bold px-4 py-1.5 rounded text-white
-                        border border-[#ff4102] bg-[#ff4102] shadow-sm
-                        hover:bg-white hover:text-[#ff4102] transition duration-300
+                        border border-accent bg-accent shadow-sm
+                        hover:bg-white hover:text-accent transition duration-300
                         disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isSaving ? "Saving…" : "Role"}
@@ -250,7 +250,7 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
                         onClick={() => openLocalesModal(u)}
                         disabled={isSaving}
                         className="cursor-pointer text-sm font-bold px-4 py-1.5 rounded
-                          border border-[#dfdbd8] hover:bg-gray-100 transition duration-300
+                          border border-border hover:bg-gray-100 transition duration-300
                           disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Locales
@@ -295,8 +295,8 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
             onClick={() => setPage((p) => p - 1)}
             disabled={currentPage === 1}
             className="cursor-pointer font-bold px-3 py-1 rounded
-              border border-[#ff4102] text-[#ff4102]
-              hover:bg-[#ff4102] hover:text-white transition duration-300
+              border border-accent text-accent
+              hover:bg-accent hover:text-white transition duration-300
               disabled:opacity-40 disabled:cursor-not-allowed"
           >
             ‹
@@ -305,8 +305,8 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
             onClick={() => setPage((p) => p + 1)}
             disabled={currentPage === totalPages}
             className="cursor-pointer font-bold px-3 py-1 rounded
-              border border-[#ff4102] text-[#ff4102]
-              hover:bg-[#ff4102] hover:text-white transition duration-300
+              border border-accent text-accent
+              hover:bg-accent hover:text-white transition duration-300
               disabled:opacity-40 disabled:cursor-not-allowed"
           >
             ›
@@ -362,7 +362,7 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
               <button
                 onClick={() => setRoleModal(null)}
                 className="cursor-pointer font-bold px-6 py-2 rounded text-sm
-                  border border-[#dfdbd8] hover:bg-gray-50 transition duration-300"
+                  border border-border hover:bg-gray-50 transition duration-300"
               >
                 Cancel
               </button>
@@ -370,8 +370,8 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
                 onClick={handleRoleConfirm}
                 disabled={roleModal.selectedRole === roleModal.currentRole}
                 className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
-                  border border-[#ff4102] bg-[#ff4102] shadow-md
-                  hover:bg-white hover:text-[#ff4102] transition duration-300
+                  border border-accent bg-accent shadow-md
+                  hover:bg-white hover:text-accent transition duration-300
                   disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Confirm
@@ -398,7 +398,7 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
                     type="checkbox"
                     checked={localesModal.selected.has(code)}
                     onChange={() => toggleLocale(code)}
-                    className="w-4 h-4 accent-[#ff4102]"
+                    className="w-4 h-4 accent-accent"
                   />
                   <span className="text-sm font-mono">{code}</span>
                 </label>
@@ -413,15 +413,15 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
               <button
                 onClick={() => setLocalesModal(null)}
                 className="cursor-pointer font-bold px-6 py-2 rounded text-sm
-                  border border-[#dfdbd8] hover:bg-gray-50 transition duration-300"
+                  border border-border hover:bg-gray-50 transition duration-300"
               >
                 Cancel
               </button>
               <button
                 onClick={handleLocalesConfirm}
                 className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
-                  border border-[#ff4102] bg-[#ff4102] shadow-md
-                  hover:bg-white hover:text-[#ff4102] transition duration-300"
+                  border border-accent bg-accent shadow-md
+                  hover:bg-white hover:text-accent transition duration-300"
               >
                 Save
               </button>

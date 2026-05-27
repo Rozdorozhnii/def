@@ -20,8 +20,8 @@ export function NoteEditorLayout({ left, right, footer }: Props) {
           className={`text-sm font-bold px-4 py-1.5 rounded border transition duration-300
             ${
               splitScroll
-                ? "bg-[#ff4102] text-white border-[#ff4102]"
-                : "border-[#dfdbd8] text-gray-600 hover:bg-gray-100"
+                ? "bg-accent text-white border-accent"
+                : "border-border text-gray-600 hover:bg-gray-100"
             }`}
         >
           {splitScroll ? "Split scroll: on" : "Split scroll: off"}

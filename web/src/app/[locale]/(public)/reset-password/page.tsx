@@ -8,7 +8,7 @@ import { useRouter, Link } from "@/i18n/navigation";
 import { isPasswordValid } from "@/lib/password";
 import { PasswordRequirements } from "@/components/PasswordRequirements";
 
-const inputClass = "border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none w-full";
+const inputClass = "border border-border rounded-lg px-2.5 py-[7px] outline-none w-full";
 const labelClass = "mb-2.5 block font-bold";
 const eyeClass = (visible: boolean) =>
   `block absolute cursor-pointer right-2 top-[51px] w-[30px] h-[30px] bg-no-repeat bg-center bg-[length:26px_26px] ${
@@ -31,15 +31,15 @@ function ResetPasswordForm() {
   if (token === "") {
     return (
       <main className="min-h-[60vh] flex items-center justify-center px-4">
-        <div className="max-w-md w-full text-center p-8 rounded-lg shadow-md bg-white border border-[#dfdbd8]">
+        <div className="max-w-md w-full text-center p-8 rounded-lg shadow-md bg-white border border-border">
           <div className="text-4xl mb-4">❌</div>
           <h1 className="text-xl font-bold mb-2">{t("invalidTitle")}</h1>
           <p className="text-sm text-gray-500 mb-6">{t("invalidMessage")}</p>
           <Link
             href="/login"
             className="cursor-pointer inline-block font-bold px-6 py-2.5 rounded text-sm text-white
-              border border-[#ff4102] bg-[#ff4102] shadow-md
-              hover:bg-white hover:text-[#ff4102] transition duration-300"
+              border border-accent bg-accent shadow-md
+              hover:bg-white hover:text-accent transition duration-300"
           >
             {t("backToLogin")}
           </Link>
@@ -82,7 +82,7 @@ function ResetPasswordForm() {
 
   return (
     <main className="min-h-[60vh] flex items-center justify-center px-4">
-      <div className="w-full max-w-md p-8 rounded-lg shadow-md bg-white border border-[#dfdbd8]">
+      <div className="w-full max-w-md p-8 rounded-lg shadow-md bg-white border border-border">
         <h1 className="text-2xl font-bold mb-2">{t("title")}</h1>
         <p className="text-sm text-gray-500 mb-6">{t("subtitle")}</p>
 
@@ -122,8 +122,8 @@ function ResetPasswordForm() {
               type="submit"
               disabled={!isPasswordValid(password) || !confirmPassword || loading}
               className="cursor-pointer font-bold w-full h-[50px] rounded-[38px] text-white
-                border border-[#ff4102] bg-[#ff4102] shadow-md
-                hover:bg-white hover:text-[#ff4102] hover:shadow-xl transition duration-300
+                border border-accent bg-accent shadow-md
+                hover:bg-white hover:text-accent hover:shadow-xl transition duration-300
                 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? t("saving") : t("submit")}

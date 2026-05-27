@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import type { NoteOriginal } from "@contracts/notes";
 import { Editor } from "@/components/Editor";
+import { FormInput, FieldLabel } from "@/components/ui/FormControls";
 
 interface Props {
   slug: string;
@@ -53,35 +54,29 @@ export function OriginalForm({ slug, initial }: Props) {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <label htmlFor="uk-title" className="font-medium text-sm">
-            Title
-          </label>
-          <input
+          <FieldLabel htmlFor="uk-title">Title</FieldLabel>
+          <FormInput
             id="uk-title"
             name="title"
             type="text"
             required
             defaultValue={initial.title}
-            className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm"
           />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="uk-description" className="font-medium text-sm">
-            Description
-          </label>
-          <input
+          <FieldLabel htmlFor="uk-description">Description</FieldLabel>
+          <FormInput
             id="uk-description"
             name="description"
             type="text"
             required
             defaultValue={initial.description}
-            className="border border-[#dfdbd8] rounded-lg px-2.5 py-[7px] outline-none text-sm"
           />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="font-medium text-sm">Body</label>
+          <FieldLabel>Body</FieldLabel>
           <Editor
             value={body}
             onChange={setBody}
@@ -96,8 +91,8 @@ export function OriginalForm({ slug, initial }: Props) {
           type="submit"
           disabled={loading}
           className="cursor-pointer self-start font-bold px-6 py-2 rounded text-sm text-white
-            border border-[#ff4102] bg-[#ff4102] shadow-md
-            hover:bg-white hover:text-[#ff4102] transition duration-300
+            border border-accent bg-accent shadow-md
+            hover:bg-white hover:text-accent transition duration-300
             disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Saving…" : "Save"}

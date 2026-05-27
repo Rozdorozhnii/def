@@ -12,34 +12,10 @@ import type {
 } from "@contracts/notes";
 import { DeleteNoteButton } from "@/components/admin/notes/DeleteNoteButton";
 import { NotesFilters } from "@/components/admin/notes/NotesFilters";
-
-const NOTE_STATUS_LABEL: Record<string, string> = {
-  draft: "Draft",
-  review: "In Review",
-  published: "Published",
-};
-
-const TRANSLATION_BADGE: Record<
-  TranslationStatus,
-  { label: string; cls: string }
-> = {
-  ai_draft: {
-    label: "AI draft",
-    cls: "bg-amber-50 text-amber-700 border border-amber-200",
-  },
-  draft: {
-    label: "Draft",
-    cls: "bg-gray-100 text-gray-500 border border-gray-200",
-  },
-  pending_review: {
-    label: "Pending",
-    cls: "bg-blue-50 text-blue-600 border border-blue-200",
-  },
-  approved: {
-    label: "Approved",
-    cls: "bg-green-50 text-green-700 border border-green-200",
-  },
-};
+import {
+  NOTE_STATUS_BADGE,
+  TRANSLATION_STATUS_BADGE,
+} from "@/lib/notes/statusLabels";
 
 function TranslationBadges({
   note,
@@ -55,7 +31,7 @@ function TranslationBadges({
       {locales.map((locale) => {
         const t = note.translations[locale];
         const status = t?.status;
-        const badge = status ? TRANSLATION_BADGE[status] : null;
+        const badge = status ? TRANSLATION_STATUS_BADGE[status] : null;
 
         return (
           <span key={locale} className="flex items-center gap-1">
@@ -182,7 +158,11 @@ export default async function AdminPage({
                     )}
                   </td>
                   <td className="py-2 pr-4 text-sm">
-                    {NOTE_STATUS_LABEL[note.status]}
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded-full ${NOTE_STATUS_BADGE[note.status].cls}`}
+                    >
+                      {NOTE_STATUS_BADGE[note.status].label}
+                    </span>
                   </td>
                   <td className="py-2 pr-4">
                     <TranslationBadges
@@ -195,8 +175,8 @@ export default async function AdminPage({
                       <Link
                         href={`/admin/notes/${note.slug}`}
                         className="text-sm font-bold px-4 py-1.5 rounded
-                          border border-[#ff4102] text-[#ff4102]
-                          hover:bg-[#ff4102] hover:text-white transition duration-300"
+                          border border-accent text-accent
+                          hover:bg-accent hover:text-white transition duration-300"
                       >
                         Edit
                       </Link>

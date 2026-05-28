@@ -22,8 +22,15 @@ export class SessionRepository extends AbstractRepository<SessionDocument> {
     );
   }
 
-  async takeActiveSessionById(
+  // Atomically claim an active session for rotation: marks it revoked AND records
+  // the id of the session that replaces it, in a single update. Recording
+  // replacedBySessionId in the same op (rather than a follow-up write) closes the
+  // window where a concurrent refresh could see the session revoked but not yet
+  // linked, and misclassify a legitimate concurrent refresh as token reuse.
+  // Returns the pre-update doc, or null if another request already claimed it.
+  async claimSessionForRotation(
     sessionId: Types.ObjectId,
+    newSessionId: Types.ObjectId,
   ): Promise<SessionDocument | null> {
     return this.model
       .findOneAndUpdate(
@@ -33,7 +40,7 @@ export class SessionRepository extends AbstractRepository<SessionDocument> {
           expiresAt: { $gt: new Date() },
         },
         {
-          $set: { revokedAt: new Date() },
+          $set: { revokedAt: new Date(), replacedBySessionId: newSessionId },
         },
         {
           new: false,
@@ -42,16 +49,27 @@ export class SessionRepository extends AbstractRepository<SessionDocument> {
       .exec();
   }
 
+  async createRotatedSession(params: {
+    _id: Types.ObjectId;
+    userId: Types.ObjectId;
+    userAgent: string;
+    expiresAt: Date;
+  }): Promise<SessionDocument> {
+    const doc = new this.model({ ...params, refreshTokenHash: '' });
+    return await doc.save();
+  }
+
+  // Loads a session by id ignoring revoked/expiry filters — used to inspect why a
+  // rotation claim failed (concurrent refresh vs. genuine reuse).
+  async findRawById(
+    sessionId: Types.ObjectId,
+  ): Promise<SessionDocument | null> {
+    return this.model.findById(sessionId).lean<SessionDocument>(true);
+  }
+
   async revokeAllByUser(userId: Types.ObjectId) {
     return this.model.updateMany(
       { userId, revokedAt: null },
-      { $set: { revokedAt: new Date() } },
-    );
-  }
-
-  async revokeBySessionId(sessionId: Types.ObjectId) {
-    return this.model.updateOne(
-      { _id: sessionId, revokedAt: null },
       { $set: { revokedAt: new Date() } },
     );
   }

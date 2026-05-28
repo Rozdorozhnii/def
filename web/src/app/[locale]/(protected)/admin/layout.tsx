@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
+import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { AdminNav } from "@/components/admin/AdminNav";
 
@@ -13,7 +13,7 @@ export default async function AdminLayout({
   const locale = await getLocale();
 
   if (!user?.role) {
-    redirect(`/${locale}`);
+    redirect({ href: "/", locale });
   }
 
   return (

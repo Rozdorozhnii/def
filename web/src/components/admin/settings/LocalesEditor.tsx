@@ -68,13 +68,18 @@ export function LocalesEditor({ knownLocales, supportedLocales }: Props) {
     const data = await res.json();
 
     if (!res.ok) {
-      setError((data as { message?: string }).message ?? "Something went wrong");
+      setError(
+        (data as { message?: string }).message ?? "Something went wrong",
+      );
       return;
     }
 
     // Update local state from response so UI reflects saved data immediately,
     // without relying on router.refresh() re-mounting the component.
-    const saved = data as { knownLocales?: string[]; supportedLocales?: string[] };
+    const saved = data as {
+      knownLocales?: string[];
+      supportedLocales?: string[];
+    };
     if (saved.knownLocales) setKnown(saved.knownLocales);
     if (saved.supportedLocales) setEnabled(new Set(saved.supportedLocales));
 
@@ -130,12 +135,12 @@ export function LocalesEditor({ knownLocales, supportedLocales }: Props) {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
           placeholder="e.g. de, fr, it"
-          className="border border-border rounded-lg px-2.5 py-[7px] outline-none text-sm w-40"
+          className="border border-border rounded-lg px-2.5 py-1.75 outline-none text-sm w-40"
         />
         <button
           type="button"
           onClick={add}
-          className="cursor-pointer font-bold px-4 py-[7px] rounded text-sm
+          className="cursor-pointer font-bold px-4 py-1.75 rounded text-sm
             border border-border hover:bg-gray-50 transition"
         >
           Add

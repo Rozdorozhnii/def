@@ -48,7 +48,7 @@ export function OriginalForm({ slug, initial }: Props) {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-center min-h-[36px]">
+      <div className="flex items-center min-h-9">
         <h2 className="text-lg font-semibold">Ukrainian (original)</h2>
       </div>
 

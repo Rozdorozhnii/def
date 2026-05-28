@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
+import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 
 export default async function ProtectedLayout({
@@ -25,7 +25,7 @@ export default async function ProtectedLayout({
 
   if (!user) {
     const locale = await getLocale();
-    redirect(`/${locale}/login`);
+    redirect({ href: "/login", locale });
   }
 
   return <>{children}</>;

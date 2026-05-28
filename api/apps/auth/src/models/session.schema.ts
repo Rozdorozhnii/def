@@ -21,6 +21,9 @@ export class SessionDocument extends AbstractDocument {
   @Prop()
   revokedAt?: Date;
 
+  @Prop({ type: Types.ObjectId })
+  replacedBySessionId?: Types.ObjectId;
+
   @Prop()
   expiresAt: Date;
 }

@@ -115,11 +115,41 @@ export class AuthService {
       throw new UnauthorizedException();
     }
 
-    const session = await this.sessionRepository.takeActiveSessionById(
-      new Types.ObjectId(decoded.sessionId),
+    const sessionId = new Types.ObjectId(decoded.sessionId);
+    const newSessionId = new Types.ObjectId();
+
+    const session = await this.sessionRepository.claimSessionForRotation(
+      sessionId,
+      newSessionId,
     );
 
     if (!session) {
+      // Lost the rotation claim. Two possibilities:
+      //  (a) a concurrent refresh (e.g. parallel prefetch/navigation) already rotated
+      //      this session moments ago — benign, the winner issued fresh cookies;
+      //  (b) genuine token reuse — an old, long-rotated token replayed by an attacker.
+      // Distinguish by a short grace window: if the session was rotated (has a
+      // replacedBySessionId) very recently, treat as concurrent and fail ONLY this
+      // request. Revoking all sessions here would nuke the freshly-rotated session
+      // and log the legitimate user out — the bug we are fixing.
+      const existing = await this.sessionRepository.findRawById(sessionId);
+      const graceMs =
+        Number(this.configService.getOrThrow('JWT_REFRESH_GRACE_SECONDS')) *
+        1000;
+      const isConcurrentRefresh =
+        !!existing?.revokedAt &&
+        !!existing.replacedBySessionId &&
+        Date.now() - existing.revokedAt.getTime() < graceMs;
+
+      if (isConcurrentRefresh) {
+        this.logger.warn({
+          event: 'REFRESH_CONCURRENT_GRACE',
+          userId: decoded.userId,
+          sessionId: decoded.sessionId,
+        });
+        throw new UnauthorizedException();
+      }
+
       // 🔥 HARD BREACH
       await this.sessionRepository.revokeAllByUser(
         new Types.ObjectId(decoded.userId),
@@ -136,23 +166,22 @@ export class AuthService {
       throw new UnauthorizedException();
     }
 
-    // UA mismatch → revoke only this session
+    // UA mismatch → session already revoked by the claim above; just reject
     if (session.userAgent !== req.headers['user-agent']) {
-      await this.sessionRepository.revokeBySessionId(session._id);
       throw new UnauthorizedException();
     }
 
-    // ROTATION
-    const newSession = await this.sessionRepository.create({
+    // ROTATION — create the replacement session under the pre-generated id
+    await this.sessionRepository.createRotatedSession({
+      _id: newSessionId,
       userId: new Types.ObjectId(decoded.userId),
-      refreshTokenHash: '',
       userAgent: req.headers['user-agent'] ?? 'unknown',
       expiresAt: this.calcRefreshExpiry(),
     });
 
     const payload: TokenPayload = {
       userId: decoded.userId,
-      sessionId: newSession._id.toHexString(),
+      sessionId: newSessionId.toHexString(),
       role: decoded.role,
       locales: decoded.locales ?? [],
     };
@@ -161,7 +190,7 @@ export class AuthService {
     const newRefresh = this.signRefreshToken(payload);
 
     await this.sessionRepository.updateRefreshHash(
-      new Types.ObjectId(payload.sessionId),
+      newSessionId,
       sha256(newRefresh),
     );
 

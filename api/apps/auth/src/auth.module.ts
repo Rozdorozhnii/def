@@ -30,6 +30,7 @@ import { SessionRepository } from './session.repository';
 
         JWT_ACCESS_SECRET: Joi.string().required(),
         JWT_ACCESS_EXPIRATION: Joi.number().required(),
+        JWT_REFRESH_GRACE_SECONDS: Joi.number().default(15),
 
         JWT_REFRESH_SECRET: Joi.string().required(),
         JWT_REFRESH_EXPIRATION: Joi.number().required(),

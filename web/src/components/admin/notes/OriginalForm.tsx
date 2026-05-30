@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { NoteOriginal } from "@contracts/notes";
 import { Editor } from "@/components/Editor";
 import { FormInput, FieldLabel } from "@/components/ui/FormControls";
+import { parseApiError } from "@/lib/parseApiError";
 
 interface Props {
   slug: string;
@@ -38,8 +39,7 @@ export function OriginalForm({ slug, initial }: Props) {
     setLoading(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setError(data.message ?? "Something went wrong");
+      setError(await parseApiError(res));
       return;
     }
 

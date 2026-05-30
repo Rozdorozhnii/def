@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { parseApiError } from "@/lib/parseApiError";
+
 export function ToastSettingsEditor({
   initialTriggerDelay,
   initialCooldown,
@@ -32,8 +34,7 @@ export function ToastSettingsEditor({
     setSaving(false);
 
     if (!res.ok) {
-      const data = (await res.json()) as { message?: string };
-      setError(data.message ?? "Something went wrong");
+      setError(await parseApiError(res));
       return;
     }
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { Editor } from "@/components/Editor";
 import { FormInput, FieldLabel } from "@/components/ui/FormControls";
+import { parseApiError } from "@/lib/parseApiError";
 
 export default function NewNotePage() {
   const router = useRouter();
@@ -31,8 +32,7 @@ export default function NewNotePage() {
     setLoading(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setError(data.message ?? "Something went wrong");
+      setError(await parseApiError(res));
       return;
     }
 

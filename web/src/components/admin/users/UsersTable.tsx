@@ -5,6 +5,8 @@ import { useState } from "react";
 import { USER_ROLES, ROLE_LABEL } from "@contracts/auth";
 import type { AuthUser, UserRole } from "@contracts/auth";
 
+import { parseApiError } from "@/lib/parseApiError";
+
 const ASSIGNABLE_ROLES: (UserRole | null)[] = [null, ...USER_ROLES];
 
 type FilterValue = UserRole | "all" | "no_role";
@@ -108,10 +110,7 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
       );
       setRoleModal(null);
     } else {
-      const data = await res.json();
-      setSaveError(
-        (data as { message?: string }).message ?? "Something went wrong",
-      );
+      setSaveError(await parseApiError(res));
     }
   }
 
@@ -138,10 +137,7 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
       setLocalesMap((prev) => new Map(prev).set(localesModal.userId, locales));
       setLocalesModal(null);
     } else {
-      const data = await res.json();
-      setSaveError(
-        (data as { message?: string }).message ?? "Something went wrong",
-      );
+      setSaveError(await parseApiError(res));
     }
   }
 

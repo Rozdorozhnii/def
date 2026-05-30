@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, Link } from "@/i18n/navigation";
 
 import type { NoteStatus } from "@contracts/notes";
+import { parseApiError } from "@/lib/parseApiError";
 
 interface Props {
   slug: string;
@@ -39,8 +40,7 @@ export function StatusPanel({
     setLoading(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setError(data.message ?? "Something went wrong");
+      setError(await parseApiError(res));
       return;
     }
 

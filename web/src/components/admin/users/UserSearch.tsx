@@ -5,6 +5,8 @@ import { useState } from "react";
 import { USER_ROLES, ROLE_LABEL } from "@contracts/auth";
 import type { AuthUser, UserRole } from "@contracts/auth";
 
+import { parseApiError } from "@/lib/parseApiError";
+
 const ROLES = [
   { value: null, label: "No role" },
   ...USER_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] })),
@@ -37,7 +39,7 @@ export function UserSearch() {
       return;
     }
     if (!res.ok) {
-      setSearchError("Something went wrong");
+      setSearchError(await parseApiError(res));
       return;
     }
 
@@ -60,8 +62,7 @@ export function UserSearch() {
     setSaving(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setSaveError(data.message ?? "Something went wrong");
+      setSaveError(await parseApiError(res));
       return;
     }
 

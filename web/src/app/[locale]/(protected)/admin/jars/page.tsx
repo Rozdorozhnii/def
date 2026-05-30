@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import type { Jar } from "@contracts/jars";
 
+import { parseApiError } from "@/lib/parseApiError";
+
 function formatUah(uah: number) {
   return new Intl.NumberFormat("uk-UA", {
     style: "currency",
@@ -67,10 +69,7 @@ export default function AdminJarsPage() {
     setCreating(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setCreateError(
-        Array.isArray(data.message) ? data.message.join(", ") : data.message ?? "Something went wrong",
-      );
+      setCreateError(await parseApiError(res));
       return;
     }
 
@@ -92,8 +91,7 @@ export default function AdminJarsPage() {
     if (res.ok) {
       void loadJars();
     } else {
-      const data = await res.json();
-      setError(data.message ?? "Trigger failed");
+      setError(await parseApiError(res, "Trigger failed"));
     }
   }
 
@@ -103,8 +101,7 @@ export default function AdminJarsPage() {
     if (res.ok || res.status === 204) {
       void loadJars();
     } else {
-      const data = await res.json();
-      setError(data.message ?? "Failed to delete jar");
+      setError(await parseApiError(res, "Failed to delete jar"));
     }
   }
 

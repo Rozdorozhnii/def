@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AuthUser } from "@contracts/auth";
 import { mutate } from "swr";
 import { isPasswordValid } from "@/lib/password";
+import { parseApiError } from "@/lib/parseApiError";
 import { PasswordRequirements } from "@/components/PasswordRequirements";
 
 interface Props {
@@ -64,8 +65,7 @@ export function ProfileForm({ user }: Props) {
     });
 
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setInfoError(data.message || "Something went wrong");
+      setInfoError(await parseApiError(res));
       return;
     }
 
@@ -91,8 +91,7 @@ export function ProfileForm({ user }: Props) {
     });
 
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setEmailError(data.message || "Something went wrong");
+      setEmailError(await parseApiError(res));
       return;
     }
 
@@ -125,8 +124,7 @@ export function ProfileForm({ user }: Props) {
     });
 
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setPasswordError(data.message || "Something went wrong");
+      setPasswordError(await parseApiError(res));
       return;
     }
 

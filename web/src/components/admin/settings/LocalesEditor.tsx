@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 
+import { parseApiError } from "@/lib/parseApiError";
+
 interface Props {
   knownLocales: string[];
   supportedLocales: string[];
@@ -65,14 +67,12 @@ export function LocalesEditor({ knownLocales, supportedLocales }: Props) {
 
     setSaving(false);
 
-    const data = await res.json();
-
     if (!res.ok) {
-      setError(
-        (data as { message?: string }).message ?? "Something went wrong",
-      );
+      setError(await parseApiError(res));
       return;
     }
+
+    const data = await res.json();
 
     // Update local state from response so UI reflects saved data immediately,
     // without relying on router.refresh() re-mounting the component.

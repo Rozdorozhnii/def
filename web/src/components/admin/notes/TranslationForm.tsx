@@ -6,6 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import type { NoteTranslation } from "@contracts/notes";
 import { Editor } from "@/components/Editor";
 import { FormInput, FieldLabel } from "@/components/ui/FormControls";
+import { parseApiError } from "@/lib/parseApiError";
 
 interface Props {
   slug: string;
@@ -45,8 +46,7 @@ export function TranslationForm({ slug, locale, initial, isAdmin }: Props) {
     setSaving(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setError(data.message ?? "Something went wrong");
+      setError(await parseApiError(res));
       return;
     }
 
@@ -73,8 +73,7 @@ export function TranslationForm({ slug, locale, initial, isAdmin }: Props) {
     setActioning(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setError(data.message ?? "Something went wrong");
+      setError(await parseApiError(res));
       return;
     }
 
@@ -93,8 +92,7 @@ export function TranslationForm({ slug, locale, initial, isAdmin }: Props) {
     setActioning(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setError(data.message ?? "Something went wrong");
+      setError(await parseApiError(res));
       return;
     }
 
@@ -113,8 +111,7 @@ export function TranslationForm({ slug, locale, initial, isAdmin }: Props) {
     setActioning(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setError(data.message ?? "Something went wrong");
+      setError(await parseApiError(res));
       return;
     }
 
@@ -138,8 +135,7 @@ export function TranslationForm({ slug, locale, initial, isAdmin }: Props) {
     setActioning(false);
 
     if (!res.ok) {
-      const data = await res.json();
-      setError(data.message ?? "Something went wrong");
+      setError(await parseApiError(res));
       return;
     }
 

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 
+import { parseApiError } from "@/lib/parseApiError";
+
 interface Props {
   slug: string;
   title: string;
@@ -23,8 +25,7 @@ export function DeleteNoteButton({ slug, title }: Props) {
     setLoading(false);
 
     if (!res.ok && res.status !== 204) {
-      const data = await res.json().catch(() => ({}));
-      setError((data as { message?: string }).message ?? "Something went wrong");
+      setError(await parseApiError(res, "Failed to delete article"));
       return;
     }
 

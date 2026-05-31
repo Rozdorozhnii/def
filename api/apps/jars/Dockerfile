@@ -15,6 +15,7 @@ COPY packages/contracts ./packages/contracts
 
 WORKDIR /usr/src/app/api
 
+RUN pnpm exec tsc -p ../packages/contracts/tsconfig.json
 RUN pnpm exec nest build jars
 
 FROM node:22-alpine AS production
@@ -33,6 +34,7 @@ COPY api/package.json ./api/
 RUN pnpm install --filter api --frozen-lockfile --prod
 
 COPY --from=development /usr/src/app/api/dist ./api/dist
+COPY --from=development /usr/src/app/packages/contracts/dist ./packages/contracts/dist
 
 WORKDIR /usr/src/app/api
 

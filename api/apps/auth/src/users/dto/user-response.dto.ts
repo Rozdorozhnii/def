@@ -1,4 +1,5 @@
-import { UserDocument, UserRole } from '@app/common';
+import { UserDocument} from '@app/common';
+import { UserRole } from '@defenders/contracts';
 
 export class UserResponseDto {
   id: string;

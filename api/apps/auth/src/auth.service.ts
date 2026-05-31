@@ -18,8 +18,8 @@ import {
   NOTIFICATIONS_SERVICE,
   sha256,
   UserDocument,
-  UserRole,
 } from '@app/common';
+import { UserRole } from '@defenders/contracts';
 import { TokenPayload } from './interfaces/token-payload';
 import { SessionRepository } from './session.repository';
 import { UsersRepository } from './users/users.repository';

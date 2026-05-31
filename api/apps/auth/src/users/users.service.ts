@@ -16,7 +16,8 @@ import { randomBytes } from 'crypto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UsersRepository } from './users.repository';
 import { GetUserDto } from './dto/get-user.dto';
-import { NOTIFICATIONS_SERVICE, sha256, UserRole } from '@app/common';
+import { NOTIFICATIONS_SERVICE, sha256} from '@app/common';
+import { UserRole } from '@defenders/contracts';
 
 @Injectable()
 export class UsersService implements OnApplicationBootstrap {

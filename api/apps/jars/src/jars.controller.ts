@@ -10,14 +10,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import {
-  AccessTokenGuard,
-  RolesGuard,
-  Roles,
-  CurrentUser,
-  UserDto,
-  UserRole,
-} from '@app/common';
+import { AccessTokenGuard, RolesGuard, Roles } from '@app/common';
+import { UserRole } from '@defenders/contracts';
 import { JarsService } from './jars.service';
 import { CreateJarDto } from './dto/create-jar.dto';
 import { MonobankWebhookDto } from './dto/monobank-webhook.dto';
@@ -54,14 +48,14 @@ export class JarsController {
   @UseGuards(AccessTokenGuard, RolesGuard)
   @Roles(UserRole.SUPER_ADMIN)
   @Get()
-  listJars(@CurrentUser() _user: UserDto) {
+  listJars() {
     return this.jarsService.listJars();
   }
 
   @UseGuards(AccessTokenGuard, RolesGuard)
   @Roles(UserRole.SUPER_ADMIN)
   @Post()
-  createJar(@CurrentUser() _user: UserDto, @Body() dto: CreateJarDto) {
+  createJar(@Body() dto: CreateJarDto) {
     return this.jarsService.createJar(dto);
   }
 
@@ -69,14 +63,14 @@ export class JarsController {
   @Roles(UserRole.SUPER_ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  deleteJar(@CurrentUser() _user: UserDto, @Param('id') id: string) {
+  deleteJar(@Param('id') id: string) {
     return this.jarsService.deleteJar(id);
   }
 
   @UseGuards(AccessTokenGuard, RolesGuard)
   @Roles(UserRole.SUPER_ADMIN)
   @Get('collections')
-  listCollections(@CurrentUser() _user: UserDto) {
+  listCollections() {
     return this.jarsService.listCollections();
   }
 
@@ -84,7 +78,7 @@ export class JarsController {
   @Roles(UserRole.SUPER_ADMIN)
   @Post('debug/trigger-completion')
   @HttpCode(HttpStatus.OK)
-  debugTriggerCompletion(@CurrentUser() _user: UserDto) {
+  debugTriggerCompletion() {
     return this.jarsService.debugTriggerCompletion();
   }
 }

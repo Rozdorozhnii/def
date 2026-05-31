@@ -23,6 +23,12 @@
       ],
       "@app/common/*": [
         "./libs/common/src/*"
+      ],
+      "@defenders/contracts": [
+        "../packages/contracts/src"
+      ],
+      "@defenders/contracts/*": [
+        "../packages/contracts/src/*"
       ]
     }
   }

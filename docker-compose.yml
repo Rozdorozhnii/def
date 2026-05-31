@@ -51,6 +51,7 @@ services:
       start_period: 10s
     volumes:
       - ./api:/usr/src/app/api
+      - ./packages/contracts:/usr/src/app/packages/contracts
       - /usr/src/app/node_modules
       - /usr/src/app/api/node_modules
     depends_on:
@@ -85,6 +86,7 @@ services:
       start_period: 10s
     volumes:
       - ./api:/usr/src/app/api
+      - ./packages/contracts:/usr/src/app/packages/contracts
       - /usr/src/app/node_modules
       - /usr/src/app/api/node_modules
     depends_on:
@@ -118,6 +120,7 @@ services:
       start_period: 10s
     volumes:
       - ./api:/usr/src/app/api
+      - ./packages/contracts:/usr/src/app/packages/contracts
       - /usr/src/app/node_modules
       - /usr/src/app/api/node_modules
     depends_on:
@@ -148,6 +151,7 @@ services:
       start_period: 10s
     volumes:
       - ./api:/usr/src/app/api
+      - ./packages/contracts:/usr/src/app/packages/contracts
       - /usr/src/app/node_modules
       - /usr/src/app/api/node_modules
     depends_on:

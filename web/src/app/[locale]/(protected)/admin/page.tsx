@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { serverFetch } from "@/lib/auth/serverFetch";
 import { getBaseUrl } from "@/shared/server/getBaseUrl";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
+import { UserRole } from "@contracts/auth";
 import type {
   Note,
   NoteStatus,
@@ -78,9 +79,10 @@ export default async function AdminPage({
 
   const supportedLocales = settings.supportedLocales.filter((l) => l !== "uk");
 
-  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
-  const isSuperAdmin = user?.role === "super_admin";
-  const isTranslator = user?.role === "translator";
+  const isAdmin =
+    user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN;
+  const isSuperAdmin = user?.role === UserRole.SUPER_ADMIN;
+  const isTranslator = user?.role === UserRole.TRANSLATOR;
   const userLocales = (user?.locales ?? []).filter(
     (l) => l !== "uk" && supportedLocales.includes(l),
   );

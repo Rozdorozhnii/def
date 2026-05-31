@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { USER_ROLES, ROLE_LABEL } from "@contracts/auth";
-import type { AuthUser, UserRole } from "@contracts/auth";
+import { USER_ROLES, ROLE_LABEL, UserRole } from "@contracts/auth";
+import type { AuthUser } from "@contracts/auth";
 
 import { parseApiError } from "@/lib/parseApiError";
 
@@ -170,13 +170,11 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
         >
           <option value="all">All roles</option>
           <option value="no_role">No role</option>
-          {(["author", "translator", "admin", "super_admin"] as UserRole[]).map(
-            (r) => (
-              <option key={r} value={r}>
-                {ROLE_LABEL[r]}
-              </option>
-            ),
-          )}
+          {USER_ROLES.map((r) => (
+            <option key={r} value={r}>
+              {ROLE_LABEL[r]}
+            </option>
+          ))}
         </select>
         <span className="text-sm text-gray-500">
           {filtered.length} user{filtered.length !== 1 ? "s" : ""}
@@ -241,7 +239,7 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
                     >
                       {isSaving ? "Saving…" : "Role"}
                     </button>
-                    {currentRole === "translator" && (
+                    {currentRole === UserRole.TRANSLATOR && (
                       <button
                         onClick={() => openLocalesModal(u)}
                         disabled={isSaving}

@@ -1,4 +1,4 @@
-import { UserRole } from '../enums';
+import { UserRole } from '@defenders/contracts';
 
 export interface UserDto {
   _id: string;

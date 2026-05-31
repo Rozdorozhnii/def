@@ -31,8 +31,8 @@ import {
   AUTH_SERVICE,
   NOTIFICATIONS_SERVICE,
   UserDto,
-  UserRole,
 } from '@app/common';
+import { UserRole } from '@defenders/contracts';
 
 // Maps each Cyrillic character to its Latin equivalent for URL-safe slugs.
 const CYRILLIC_MAP: Record<string, string> = {

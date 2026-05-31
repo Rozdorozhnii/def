@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { UserRole } from "@contracts/auth";
 import { serverFetch } from "@/lib/auth/serverFetch";
 import { getBaseUrl } from "@/shared/server/getBaseUrl";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
@@ -33,9 +34,10 @@ export default async function EditNotePage({
     ? ((await settingsRes.json()) as SiteSettings)
     : { knownLocales: ["en"], supportedLocales: ["en"], toastTriggerDelaySeconds: 240, toastCooldownSeconds: 600 };
 
-  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
-  const isAuthor = user?.role === "author";
-  const isTranslator = user?.role === "translator";
+  const isAdmin =
+    user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN;
+  const isAuthor = user?.role === UserRole.AUTHOR;
+  const isTranslator = user?.role === UserRole.TRANSLATOR;
 
   const userLocales = user?.locales ?? [];
 

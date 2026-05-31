@@ -26,8 +26,8 @@ import {
   Roles,
   CurrentUser,
   UserDto,
-  UserRole,
 } from '@app/common';
+import { UserRole } from '@defenders/contracts';
 
 @Controller('notes')
 export class NotesController {

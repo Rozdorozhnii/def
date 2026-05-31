@@ -8,7 +8,8 @@ import {
   Max,
 } from 'class-validator';
 
-import { AccessTokenGuard, RolesGuard, Roles, UserRole } from '@app/common';
+import { AccessTokenGuard, RolesGuard, Roles} from '@app/common';
+import { UserRole } from '@defenders/contracts';
 import { SettingsService } from './settings.service';
 
 class UpdateLocalesDto {

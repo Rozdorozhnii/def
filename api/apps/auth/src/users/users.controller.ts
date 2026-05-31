@@ -17,7 +17,8 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangeEmailDto } from './dto/change-email.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { UsersService } from './users.service';
-import { CurrentUser, UserDocument, RolesGuard, Roles, UserRole } from '@app/common';
+import { CurrentUser, UserDocument, RolesGuard, Roles} from '@app/common';
+import { UserRole } from '@defenders/contracts';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { UserResponseDto } from './dto/user-response.dto';
 

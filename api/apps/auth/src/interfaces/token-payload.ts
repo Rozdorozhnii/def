@@ -1,4 +1,4 @@
-import { UserRole } from '@app/common';
+import { UserRole } from '@defenders/contracts';
 
 export interface TokenPayload {
   userId: string;

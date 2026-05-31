@@ -6,6 +6,7 @@ import { USER_ROLES, ROLE_LABEL, UserRole } from "@contracts/auth";
 import type { AuthUser } from "@contracts/auth";
 
 import { parseApiError } from "@/lib/parseApiError";
+import { Modal } from "@/components/ui/Modal";
 
 const ASSIGNABLE_ROLES: (UserRole | null)[] = [null, ...USER_ROLES];
 
@@ -309,120 +310,113 @@ export function UsersTable({ users, supportedLocales = [] }: Props) {
       </div>
 
       {/* Role modal */}
-      {roleModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-8 w-full max-w-sm shadow-md">
-            <h3 className="font-bold text-lg mb-1">Change role</h3>
-            <p className="text-sm text-gray-500 mb-4">{roleModal.email}</p>
+      <Modal open={!!roleModal} onClose={() => setRoleModal(null)}>
+        <h3 className="font-bold text-lg mb-1">Change role</h3>
+        <p className="text-sm text-gray-500 mb-4">{roleModal?.email}</p>
 
-            <div className="flex flex-col gap-1 mb-4">
-              <label
-                htmlFor="modal-role"
-                className="mb-2.5 block font-bold text-sm"
-              >
-                New role
-              </label>
-              <select
-                id="modal-role"
-                value={roleModal.selectedRole ?? ""}
-                onChange={(e) =>
-                  setRoleModal({
-                    ...roleModal,
-                    selectedRole: (e.target.value as UserRole) || null,
-                  })
-                }
-                className={selectClass + " w-full"}
-              >
-                {ASSIGNABLE_ROLES.map((r) => (
-                  <option key={r ?? "null"} value={r ?? ""}>
-                    {r ? ROLE_LABEL[r] : "No role"}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {roleModal.selectedRole === null &&
-              roleModal.currentRole !== null && (
-                <p className="text-amber-600 text-sm mb-4">
-                  This will remove all staff access from this user.
-                </p>
-              )}
-
-            {saveError && (
-              <p className="text-red-500 text-sm mb-4">{saveError}</p>
-            )}
-
-            <div className="flex gap-3 justify-end mt-2">
-              <button
-                onClick={() => setRoleModal(null)}
-                className="cursor-pointer font-bold px-6 py-2 rounded text-sm
-                  border border-border hover:bg-gray-50 transition duration-300"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleRoleConfirm}
-                disabled={roleModal.selectedRole === roleModal.currentRole}
-                className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
-                  border border-accent bg-accent shadow-md
-                  hover:bg-white hover:text-accent transition duration-300
-                  disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Confirm
-              </button>
-            </div>
-          </div>
+        <div className="flex flex-col gap-1 mb-4">
+          <label
+            htmlFor="modal-role"
+            className="mb-2.5 block font-bold text-sm"
+          >
+            New role
+          </label>
+          <select
+            id="modal-role"
+            value={roleModal?.selectedRole ?? ""}
+            onChange={(e) =>
+              roleModal &&
+              setRoleModal({
+                ...roleModal,
+                selectedRole: (e.target.value as UserRole) || null,
+              })
+            }
+            className={selectClass + " w-full"}
+          >
+            {ASSIGNABLE_ROLES.map((r) => (
+              <option key={r ?? "null"} value={r ?? ""}>
+                {r ? ROLE_LABEL[r] : "No role"}
+              </option>
+            ))}
+          </select>
         </div>
-      )}
+
+        {roleModal?.selectedRole === null &&
+          roleModal?.currentRole !== null && (
+            <p className="text-amber-600 text-sm mb-4">
+              This will remove all staff access from this user.
+            </p>
+          )}
+
+        {saveError && (
+          <p className="text-red-500 text-sm mb-4">{saveError}</p>
+        )}
+
+        <div className="flex gap-3 justify-end mt-2">
+          <button
+            onClick={() => setRoleModal(null)}
+            className="cursor-pointer font-bold px-6 py-2 rounded text-sm
+              border border-border hover:bg-gray-50 transition duration-300"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleRoleConfirm}
+            disabled={roleModal?.selectedRole === roleModal?.currentRole}
+            className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
+              border border-accent bg-accent shadow-md
+              hover:bg-white hover:text-accent transition duration-300
+              disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Confirm
+          </button>
+        </div>
+      </Modal>
 
       {/* Locales modal */}
-      {localesModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-8 w-full max-w-sm shadow-md">
-            <h3 className="font-bold text-lg mb-1">Translation locales</h3>
-            <p className="text-sm text-gray-500 mb-4">{localesModal.email}</p>
+      <Modal open={!!localesModal} onClose={() => setLocalesModal(null)}>
+        <h3 className="font-bold text-lg mb-1">Translation locales</h3>
+        <p className="text-sm text-gray-500 mb-4">{localesModal?.email}</p>
 
-            <div className="flex flex-col gap-2 mb-6">
-              {supportedLocales.map((code) => (
-                <label
-                  key={code}
-                  className="flex items-center gap-3 cursor-pointer select-none"
-                >
-                  <input
-                    type="checkbox"
-                    checked={localesModal.selected.has(code)}
-                    onChange={() => toggleLocale(code)}
-                    className="w-4 h-4 accent-accent"
-                  />
-                  <span className="text-sm font-mono">{code}</span>
-                </label>
-              ))}
-            </div>
-
-            {saveError && (
-              <p className="text-red-500 text-sm mb-4">{saveError}</p>
-            )}
-
-            <div className="flex gap-3 justify-end">
-              <button
-                onClick={() => setLocalesModal(null)}
-                className="cursor-pointer font-bold px-6 py-2 rounded text-sm
-                  border border-border hover:bg-gray-50 transition duration-300"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleLocalesConfirm}
-                className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
-                  border border-accent bg-accent shadow-md
-                  hover:bg-white hover:text-accent transition duration-300"
-              >
-                Save
-              </button>
-            </div>
-          </div>
+        <div className="flex flex-col gap-2 mb-6">
+          {supportedLocales.map((code) => (
+            <label
+              key={code}
+              className="flex items-center gap-3 cursor-pointer select-none"
+            >
+              <input
+                type="checkbox"
+                checked={localesModal?.selected.has(code) ?? false}
+                onChange={() => toggleLocale(code)}
+                className="w-4 h-4 accent-accent"
+              />
+              <span className="text-sm font-mono">{code}</span>
+            </label>
+          ))}
         </div>
-      )}
+
+        {saveError && (
+          <p className="text-red-500 text-sm mb-4">{saveError}</p>
+        )}
+
+        <div className="flex gap-3 justify-end">
+          <button
+            onClick={() => setLocalesModal(null)}
+            className="cursor-pointer font-bold px-6 py-2 rounded text-sm
+              border border-border hover:bg-gray-50 transition duration-300"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleLocalesConfirm}
+            className="cursor-pointer font-bold px-6 py-2 rounded text-sm text-white
+              border border-accent bg-accent shadow-md
+              hover:bg-white hover:text-accent transition duration-300"
+          >
+            Save
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

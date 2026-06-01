@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ClientProxy } from '@nestjs/microservices';
+import { FilterQuery } from 'mongoose';
 import { firstValueFrom } from 'rxjs';
 
 import { CreateNoteDto } from './dto/create-note.dto';
@@ -211,26 +212,96 @@ export class NotesService {
     return this.notesRepository.findOne({ slug, status: NoteStatus.PUBLISHED });
   }
 
-  // Returns articles filtered by role:
-  //   ADMIN / SUPER_ADMIN — all articles
+  // Returns paginated articles filtered by role + optional status / translation filters.
+  //   ADMIN / SUPER_ADMIN — all articles (SA also sees drafts)
   //   AUTHOR              — own articles (all statuses)
-  //   TRANSLATOR          — articles in REVIEW (ready to translate)
-  findAll(user: UserDto) {
-    if (user.role === UserRole.SUPER_ADMIN)
-      return this.notesRepository.find({});
-    if (user.role === UserRole.ADMIN)
-      return this.notesRepository.find({
-        status: { $in: [NoteStatus.REVIEW, NoteStatus.PUBLISHED] },
-      });
-    if (user.role === UserRole.AUTHOR)
-      return this.notesRepository.find({ authorId: user._id });
-    if (user.role === UserRole.TRANSLATOR) {
-      if (!user.locales?.length) return [];
-      return this.notesRepository.find({
-        status: { $in: [NoteStatus.REVIEW, NoteStatus.PUBLISHED] },
-      });
+  //   TRANSLATOR          — articles in REVIEW / PUBLISHED restricted to their locales
+  async findAll(
+    user: UserDto,
+    opts: {
+      page: number;
+      limit: number;
+      status?: string;
+      translation?: string;
+    },
+  ): Promise<{ data: NoteDocument[]; total: number }> {
+    const { page, limit, status, translation } = opts;
+    const filter: FilterQuery<NoteDocument> = {};
+
+    // Role-based base filter
+    if (user.role === UserRole.SUPER_ADMIN) {
+      // no restriction
+    } else if (user.role === UserRole.ADMIN) {
+      filter.status = { $in: [NoteStatus.REVIEW, NoteStatus.PUBLISHED] };
+    } else if (user.role === UserRole.AUTHOR) {
+      filter.authorId = user._id;
+    } else if (user.role === UserRole.TRANSLATOR) {
+      if (!user.locales?.length) return { data: [], total: 0 };
+      filter.status = { $in: [NoteStatus.REVIEW, NoteStatus.PUBLISHED] };
+    } else {
+      throw new ForbiddenException();
     }
-    throw new ForbiddenException();
+
+    // Status filter (intersect with role-allowed statuses)
+    if (status && this.isValidNoteStatus(status)) {
+      if (
+        (user.role === UserRole.ADMIN || user.role === UserRole.TRANSLATOR) &&
+        status === NoteStatus.DRAFT
+      ) {
+        return { data: [], total: 0 };
+      }
+      filter.status = status as NoteStatus;
+    }
+
+    // Translation filter — match notes that have at least one translation
+    // with the requested status (scoped to translator's locales if applicable).
+    if (translation && this.isValidTranslationStatus(translation)) {
+      if (user.role === UserRole.TRANSLATOR) {
+        const locales = (user.locales ?? []).filter((l) => l !== 'uk');
+        if (!locales.length) return { data: [], total: 0 };
+        filter.$or = locales.map((l) => ({
+          [`translations.${l}.status`]: translation,
+        }));
+      } else {
+        // ADMIN / SUPER_ADMIN: any non-uk locale
+        filter.$expr = {
+          $gt: [
+            {
+              $size: {
+                $filter: {
+                  input: {
+                    $objectToArray: { $ifNull: ['$translations', {}] },
+                  },
+                  as: 't',
+                  cond: {
+                    $and: [
+                      { $ne: ['$$t.k', 'uk'] },
+                      { $eq: ['$$t.v.status', translation] },
+                    ],
+                  },
+                },
+              },
+            },
+            0,
+          ],
+        };
+      }
+    }
+
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.notesRepository.findSorted(filter, { skip, limit }),
+      this.notesRepository.count(filter),
+    ]);
+    return { data, total };
+  }
+
+  private isValidNoteStatus(s: string): s is NoteStatus {
+    return Object.values(NoteStatus).includes(s as NoteStatus);
+  }
+
+  private isValidTranslationStatus(s: string): s is TranslationStatus {
+    return Object.values(TranslationStatus).includes(s as TranslationStatus);
   }
 
   // Returns a single article by slug for the admin panel.

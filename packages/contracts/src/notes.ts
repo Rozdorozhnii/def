@@ -30,6 +30,11 @@ export interface Note {
   needsRepublish: boolean;
 }
 
+export interface PaginatedNotes {
+  data: Note[];
+  total: number;
+}
+
 export interface SiteSettings {
   knownLocales: string[];
   supportedLocales: string[];

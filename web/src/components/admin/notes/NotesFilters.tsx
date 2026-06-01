@@ -32,6 +32,7 @@ export function NotesFilters({
       } else {
         params.set(key, value);
       }
+      params.delete("page"); // reset to first page on filter change
       router.replace(`${pathname}?${params.toString()}`);
     },
     [router, pathname, searchParams],

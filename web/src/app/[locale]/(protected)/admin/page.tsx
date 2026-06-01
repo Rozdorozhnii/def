@@ -7,11 +7,13 @@ import { UserRole } from "@contracts/auth";
 import type {
   Note,
   NoteStatus,
+  PaginatedNotes,
   SiteSettings,
   TranslationStatus,
 } from "@contracts/notes";
 import { DeleteNoteButton } from "@/components/admin/notes/DeleteNoteButton";
 import { NotesFiltersClient as NotesFilters } from "@/components/admin/notes/NotesFiltersClient";
+import { Pagination } from "@/components/Pagination";
 import {
   NOTE_STATUS_BADGE,
   TRANSLATION_STATUS_BADGE,
@@ -64,14 +66,25 @@ export default async function AdminPage({
   const translationFilter = (params.translation ?? "all") as
     | TranslationStatus
     | "all";
+  const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
+  const limit = Math.min(
+    100,
+    Math.max(1, parseInt(params.limit ?? "20", 10) || 20),
+  );
+
+  const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (statusFilter !== "all") qs.set("status", statusFilter);
+  if (translationFilter !== "all") qs.set("translation", translationFilter);
 
   const baseUrl = await getBaseUrl();
   const [res, settingsRes, user] = await Promise.all([
-    serverFetch(`${baseUrl}/api/admin/notes`),
+    serverFetch(`${baseUrl}/api/admin/notes?${qs.toString()}`),
     serverFetch(`${baseUrl}/api/admin/settings/locales`),
     getCurrentUser(),
   ]);
-  const allNotes: Note[] = res.ok ? await res.json() : [];
+  const { data: notes, total }: PaginatedNotes = res.ok
+    ? await res.json()
+    : { data: [], total: 0 };
   const settings: SiteSettings = settingsRes.ok
     ? ((await settingsRes.json()) as SiteSettings)
     : {
@@ -91,24 +104,7 @@ export default async function AdminPage({
     (l) => l !== "uk" && supportedLocales.includes(l),
   );
 
-  // Server-side filtering
-  const notes = allNotes.filter((note) => {
-    if (statusFilter !== "all" && note.status !== statusFilter) return false;
-
-    if (translationFilter !== "all") {
-      const locales = isAdmin
-        ? supportedLocales.filter((l) => l in note.translations)
-        : isTranslator
-          ? userLocales
-          : [];
-      const hasMatch = locales.some(
-        (l) => note.translations[l]?.status === translationFilter,
-      );
-      if (!hasMatch) return false;
-    }
-
-    return true;
-  });
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
@@ -127,7 +123,7 @@ export default async function AdminPage({
         showTranslationFilter={isAdmin || isTranslator}
         currentStatus={statusFilter}
         currentTranslationStatus={translationFilter}
-        total={notes.length}
+        total={total}
       />
 
       {notes.length === 0 ? (
@@ -197,6 +193,10 @@ export default async function AdminPage({
             })}
           </tbody>
         </table>
+      )}
+
+      {total > 0 && (
+        <Pagination page={page} totalPages={totalPages} limit={limit} />
       )}
     </div>
   );

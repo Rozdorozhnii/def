@@ -67,7 +67,8 @@ export class NotesController {
     return this.notesService.findOnePublished(slug);
   }
 
-  // Returns articles filtered by the caller's role.
+  // Returns articles filtered by the caller's role + optional status / translation filters.
+  // Paginated: { data, total }.
   @UseGuards(AccessTokenGuard, RolesGuard)
   @Roles(
     UserRole.AUTHOR,
@@ -76,8 +77,19 @@ export class NotesController {
     UserRole.SUPER_ADMIN,
   )
   @Get()
-  findAll(@CurrentUser() user: UserDto) {
-    return this.notesService.findAll(user);
+  findAll(
+    @CurrentUser() user: UserDto,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('status') status?: string,
+    @Query('translation') translation?: string,
+  ) {
+    return this.notesService.findAll(user, {
+      page: page ? Math.max(1, parseInt(page, 10)) : 1,
+      limit: limit ? Math.min(100, Math.max(1, parseInt(limit, 10))) : 20,
+      status,
+      translation,
+    });
   }
 
   // Creates a draft with the Ukrainian original.

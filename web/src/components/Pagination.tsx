@@ -1,12 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/i18n/navigation";
-
-function buildUrl(pathname: string, page: number, limit: number) {
-  const sp = new URLSearchParams({ page: String(page), limit: String(limit) });
-  return `${pathname}?${sp.toString()}`;
-}
 
 function getPages(page: number, totalPages: number): (number | "…")[] {
   if (totalPages <= 7) {
@@ -36,13 +32,21 @@ export function Pagination({
   const t = useTranslations("Notes");
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  function buildUrl(p: number, l: number) {
+    const sp = new URLSearchParams(searchParams.toString());
+    sp.set("page", String(p));
+    sp.set("limit", String(l));
+    return `${pathname}?${sp.toString()}`;
+  }
 
   function goTo(p: number) {
-    router.push(buildUrl(pathname, p, limit));
+    router.push(buildUrl(p, limit));
   }
 
   function changeLimit(newLimit: number) {
-    router.push(buildUrl(pathname, 1, newLimit));
+    router.push(buildUrl(1, newLimit));
   }
 
   const pages = getPages(page, totalPages);

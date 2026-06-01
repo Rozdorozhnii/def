@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-// GET — returns notes filtered by the caller's role (backend handles filtering)
-export async function GET() {
+// GET — returns paginated notes filtered by the caller's role + query params
+//        (status, translation, page, limit). Backend handles all filtering.
+export async function GET(req: NextRequest) {
   const cookieStore = await cookies();
+  const qs = req.nextUrl.search; // includes leading "?" or empty
 
-  const res = await fetch(`${process.env.NOTES_URL}/notes`, {
+  const res = await fetch(`${process.env.NOTES_URL}/notes${qs}`, {
     headers: {
       "Content-Type": "application/json",
       cookie: cookieStore.toString(),

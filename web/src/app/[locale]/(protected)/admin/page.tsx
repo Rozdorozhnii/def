@@ -1,5 +1,4 @@
 import { Link } from "@/i18n/navigation";
-import { Suspense } from "react";
 
 import { serverFetch } from "@/lib/auth/serverFetch";
 import { getBaseUrl } from "@/shared/server/getBaseUrl";
@@ -12,7 +11,7 @@ import type {
   TranslationStatus,
 } from "@contracts/notes";
 import { DeleteNoteButton } from "@/components/admin/notes/DeleteNoteButton";
-import { NotesFilters } from "@/components/admin/notes/NotesFilters";
+import { NotesFiltersClient as NotesFilters } from "@/components/admin/notes/NotesFiltersClient";
 import {
   NOTE_STATUS_BADGE,
   TRANSLATION_STATUS_BADGE,
@@ -75,7 +74,12 @@ export default async function AdminPage({
   const allNotes: Note[] = res.ok ? await res.json() : [];
   const settings: SiteSettings = settingsRes.ok
     ? ((await settingsRes.json()) as SiteSettings)
-    : { knownLocales: [], supportedLocales: [], toastTriggerDelaySeconds: 240, toastCooldownSeconds: 600 };
+    : {
+        knownLocales: [],
+        supportedLocales: [],
+        toastTriggerDelaySeconds: 240,
+        toastCooldownSeconds: 600,
+      };
 
   const supportedLocales = settings.supportedLocales.filter((l) => l !== "uk");
 
@@ -118,15 +122,13 @@ export default async function AdminPage({
         </Link>
       </div>
 
-      <Suspense>
-        <NotesFilters
-          isSuperAdmin={isSuperAdmin}
-          showTranslationFilter={isAdmin || isTranslator}
-          currentStatus={statusFilter}
-          currentTranslationStatus={translationFilter}
-          total={notes.length}
-        />
-      </Suspense>
+      <NotesFilters
+        isSuperAdmin={isSuperAdmin}
+        showTranslationFilter={isAdmin || isTranslator}
+        currentStatus={statusFilter}
+        currentTranslationStatus={translationFilter}
+        total={notes.length}
+      />
 
       {notes.length === 0 ? (
         <p className="text-gray-500 mt-4">

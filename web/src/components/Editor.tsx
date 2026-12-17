@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -129,6 +129,17 @@ export function Editor({ value, onChange, placeholder }: Props) {
       onChange(editor.getHTML());
     },
   });
+
+  // Sync external `value` changes into the editor (e.g. autosave restore).
+  // Tiptap is stateful and would otherwise ignore prop updates after mount.
+  // We compare against current HTML to avoid an onUpdate → onChange → value loop,
+  // and pass `emitUpdate: false` so setContent doesn't re-fire onChange.
+  useEffect(() => {
+    if (!editor) return;
+    if (editor.getHTML() !== value) {
+      editor.commands.setContent(value, { emitUpdate: false });
+    }
+  }, [editor, value]);
 
   if (!editor) return null;
 

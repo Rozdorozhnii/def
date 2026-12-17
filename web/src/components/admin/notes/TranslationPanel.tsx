@@ -12,6 +12,7 @@ interface Props {
   locales: string[];
   translations: Record<string, NoteTranslation>;
   isAdmin: boolean;
+  userId: string | null;
 }
 
 function statusBadge(status: TranslationStatus | undefined) {
@@ -29,6 +30,7 @@ export function TranslationPanel({
   locales,
   translations,
   isAdmin,
+  userId,
 }: Props) {
   const [activeLocale, setActiveLocale] = useState(locales[0] ?? "");
 
@@ -76,6 +78,7 @@ export function TranslationPanel({
         locale={activeLocale}
         initial={activeTranslation}
         isAdmin={isAdmin}
+        userId={userId}
       />
     </div>
   );

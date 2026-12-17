@@ -73,7 +73,7 @@ export default async function EditNotePage({
   if (translationLocales.length > 0) {
     const leftPanel =
       canWriteOriginal && note.original ? (
-        <OriginalForm slug={slug} initial={note.original} />
+        <OriginalForm slug={slug} initial={note.original} userId={user?.id ?? null} />
       ) : note.original ? (
         <OriginalReadOnly original={note.original} />
       ) : null;
@@ -84,6 +84,7 @@ export default async function EditNotePage({
         locales={translationLocales}
         translations={note.translations}
         isAdmin={isAdmin}
+        userId={user?.id ?? null}
       />
     );
 
@@ -120,7 +121,7 @@ export default async function EditNotePage({
       </div>
 
       {canWriteOriginal && note.original && (
-        <OriginalForm slug={slug} initial={note.original} />
+        <OriginalForm slug={slug} initial={note.original} userId={user?.id ?? null} />
       )}
 
       {statusPanel}

@@ -1,4 +1,16 @@
 {
+  "DraftBanner": {
+    "found": "Unsaved draft found from {time}.",
+    "restore": "Restore",
+    "discard": "Discard",
+    "confirmTitle": "Discard draft",
+    "confirmBody": "The unsaved changes will be permanently removed from this browser. This action cannot be undone.",
+    "cancel": "Cancel",
+    "confirmYes": "Yes, discard",
+    "restored": "Draft restored.",
+    "undoRestore": "Undo restore",
+    "dismiss": "Dismiss"
+  },
   "Header": {
     "home": "Home",
     "articles": "Articles",

@@ -14,6 +14,7 @@ import type {
 import { DeleteNoteButton } from "@/components/admin/notes/DeleteNoteButton";
 import { NotesFiltersClient as NotesFilters } from "@/components/admin/notes/NotesFiltersClient";
 import { Pagination } from "@/components/Pagination";
+import { RelativeTime } from "@/components/RelativeTime";
 import {
   NOTE_STATUS_BADGE,
   TRANSLATION_STATUS_BADGE,
@@ -137,6 +138,8 @@ export default async function AdminPage({
               <th className="py-2 pr-4 text-sm font-bold">Title</th>
               <th className="py-2 pr-4 text-sm font-bold">Status</th>
               <th className="py-2 pr-4 text-sm font-bold">Translations</th>
+              <th className="py-2 pr-4 text-sm font-bold">Created</th>
+              <th className="py-2 pr-4 text-sm font-bold">Updated</th>
               <th className="py-2" />
             </tr>
           </thead>
@@ -169,6 +172,12 @@ export default async function AdminPage({
                       note={note}
                       locales={translationLocales}
                     />
+                  </td>
+                  <td className="py-2 pr-4 text-sm text-gray-500">
+                    <RelativeTime value={note.createdAt} />
+                  </td>
+                  <td className="py-2 pr-4 text-sm text-gray-500">
+                    <RelativeTime value={note.updatedAt} />
                   </td>
                   <td className="py-2">
                     <div className="flex items-center gap-2">

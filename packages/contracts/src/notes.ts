@@ -28,6 +28,8 @@ export interface Note {
   // Keyed by locale string — locales managed dynamically via settings
   translations: Record<string, NoteTranslation>;
   needsRepublish: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface PaginatedNotes {

@@ -10,6 +10,7 @@ import { OriginalReadOnly } from "@/components/admin/notes/OriginalReadOnly";
 import { TranslationPanel } from "@/components/admin/notes/TranslationPanel";
 import { NoteEditorLayout } from "@/components/admin/notes/NoteEditorLayout";
 import { StatusPanel } from "@/components/admin/notes/StatusPanel";
+import { RelativeTime } from "@/components/RelativeTime";
 import { NOTE_STATUS_LABEL } from "@/lib/notes/statusLabels";
 
 export default async function EditNotePage({
@@ -32,7 +33,12 @@ export default async function EditNotePage({
   const note: Note = await res.json();
   const settings: SiteSettings = settingsRes.ok
     ? ((await settingsRes.json()) as SiteSettings)
-    : { knownLocales: ["en"], supportedLocales: ["en"], toastTriggerDelaySeconds: 240, toastCooldownSeconds: 600 };
+    : {
+        knownLocales: ["en"],
+        supportedLocales: ["en"],
+        toastTriggerDelaySeconds: 240,
+        toastCooldownSeconds: 600,
+      };
 
   const isAdmin =
     user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN;
@@ -73,7 +79,11 @@ export default async function EditNotePage({
   if (translationLocales.length > 0) {
     const leftPanel =
       canWriteOriginal && note.original ? (
-        <OriginalForm slug={slug} initial={note.original} userId={user?.id ?? null} />
+        <OriginalForm
+          slug={slug}
+          initial={note.original}
+          userId={user?.id ?? null}
+        />
       ) : note.original ? (
         <OriginalReadOnly original={note.original} />
       ) : null;
@@ -97,6 +107,11 @@ export default async function EditNotePage({
           <p className="text-sm text-gray-500 mt-1 capitalize">
             Status: {note.status.replace("_", " ")}
           </p>
+          <p className="text-xs text-gray-500 mt-1">
+            Created <RelativeTime value={note.createdAt} />
+            <br />
+            Updated <RelativeTime value={note.updatedAt} />
+          </p>
         </div>
 
         <NoteEditorLayout
@@ -118,10 +133,19 @@ export default async function EditNotePage({
         <p className="text-sm text-gray-500 mt-1">
           Status: {NOTE_STATUS_LABEL[note.status]}
         </p>
+        <p className="text-xs text-gray-500 mt-1">
+          Created <RelativeTime value={note.createdAt} />
+          <br />
+          Updated <RelativeTime value={note.updatedAt} />
+        </p>
       </div>
 
       {canWriteOriginal && note.original && (
-        <OriginalForm slug={slug} initial={note.original} userId={user?.id ?? null} />
+        <OriginalForm
+          slug={slug}
+          initial={note.original}
+          userId={user?.id ?? null}
+        />
       )}
 
       {statusPanel}

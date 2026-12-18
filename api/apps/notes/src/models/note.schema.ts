@@ -9,10 +9,10 @@ export enum NoteStatus {
 }
 
 export enum TranslationStatus {
-  DRAFT = 'draft',                   // manually started, empty or work-in-progress
-  AI_DRAFT = 'ai_draft',             // machine-translated, awaiting human review
+  DRAFT = 'draft', // manually started, empty or work-in-progress
+  AI_DRAFT = 'ai_draft', // machine-translated, awaiting human review
   PENDING_REVIEW = 'pending_review', // submitted by translator, awaiting admin approval
-  APPROVED = 'approved',             // approved by admin, ready to publish
+  APPROVED = 'approved', // approved by admin, ready to publish
 }
 
 // The Ukrainian original — source of truth, no workflow status needed.
@@ -45,13 +45,18 @@ export class NoteTranslation {
   @Prop({ type: String, default: null })
   translatedBy: string | null; // userId of the translator (null if AI-generated without human edit)
 
-  @Prop({ type: String, enum: TranslationStatus, default: TranslationStatus.DRAFT })
+  @Prop({
+    type: String,
+    enum: TranslationStatus,
+    default: TranslationStatus.DRAFT,
+  })
   status: TranslationStatus;
 }
 
-export const NoteTranslationSchema = SchemaFactory.createForClass(NoteTranslation);
+export const NoteTranslationSchema =
+  SchemaFactory.createForClass(NoteTranslation);
 
-@Schema({ versionKey: false })
+@Schema({ versionKey: false, timestamps: true })
 export class NoteDocument extends AbstractDocument {
   // Generated from original.title (transliterated), updated to en.title after translation
   @Prop({ required: true, unique: true })
